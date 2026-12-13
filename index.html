@@ -129,7 +129,7 @@ nav.bawah button.on{color:var(--hijau);font-weight:800}
     <button class="btn emas" type="button" id="uTanda">Tanda</button>
   </div>
   <div class="kad masjid" id="uMasjid">
-    <div class="sb"><div class="h" style="font-size:17px;font-weight:700">Masjid Misteri Saya</div><span id="uMlabel" style="font-size:12px;font-weight:800;color:#9a5b12;background:var(--kuning);padding:4px 10px;border-radius:10px">Hadiah rahsia</span></div>
+    <div class="sb"><div class="h" style="font-size:17px;font-weight:700" id="uMtajuk">Masjid Misteri Saya</div><span id="uMlabel" style="font-size:12px;font-weight:800;color:#9a5b12;background:var(--kuning);padding:4px 10px;border-radius:10px">Hadiah rahsia</span></div>
     <div id="uMsvg"></div>
     <div class="bar"><i id="uMbar" style="width:0"></i></div>
     <div class="sb kecil" style="margin-top:6px"><span><b style="color:var(--teks)" id="uMbata">0/100 bata</b> · <span id="uMmata"></span></span><span id="uManggar"></span></div>
@@ -200,7 +200,7 @@ nav.bawah button.on{color:var(--hijau);font-weight:800}
 
 <div id="lapis" class="lapis hidden" role="dialog" aria-modal="true"><div class="lembar" id="lembar"></div></div>
 
-<script src="kira.js?v=1"></script>
+<script src="kira.js?v=2"></script>
 <script>
 /* ===================== DATA & UTILITI ===================== */
 var K = JSK, KEY = 'jomsolat_v1';
@@ -260,12 +260,14 @@ function waktuSemasa(now) {
 function ib() { return IB || S.ibL || {}; }
 function dipautkan() { return !!IB; }
 function sahPeta() { return ib().sah || {}; }
-function mulaMasjid() { return ib().masjid_mula || S.mula || K.S(kini()); }
-function sasaranMasjid() { return +ib().masjid_mata || 4000; }
+/* Masjid semasa: pusingan S.ke (0 = pertama). Masjid yang dah siap disimpan dalam S.galeri. */
+function R() { return K.pusingan(ib(), S.ke || 0, S.mula || K.S(kini()), S.mulaKe); }
+function mulaMasjid() { return R().mula; }
+function sasaranMasjid() { return R().mata; }
 
 function kiraSemua() {
   var hari = K.S(kini()), h = K.harian(S.hari, sahPeta(), hari);
-  var masjid = K.jumlah(h, mulaMasjid(), K.RAYA), x = ib(), hajat = 0;
+  var masjid = K.jumlah(h, mulaMasjid(), R().akhir), x = ib(), hajat = 0;
   if (S.hajat && x.hajat_untuk === S.hajat.t && x.hajat_status === 'lulus') hajat = K.jumlah(h, x.hajat_lulus || S.hajat.d, null);
   return { h: h, masjid: masjid, hajat: hajat, streak: h.streak, semua: K.jumlah(h) };
 }
@@ -282,7 +284,19 @@ var REKA = {
     bentuk: '<rect x="48" y="96" width="186" height="74"/><path d="M64 96 Q141 62 218 96 Z"/><rect x="242" y="22" width="18" height="148"/><rect x="238" y="40" width="26" height="6"/>',
     pintu: '<rect x="130" y="142" width="22" height="28"/>' }
 };
+/* Reka yang terbuka selepas masjid pertama siap */
+REKA.andalusia = { nama: 'Masjid Andalusia', nota: 'Gerbang ladam, menara segi empat', atas: 16, lanjut: 1,
+  bentuk: '<rect x="44" y="96" width="176" height="74"/><rect x="48" y="88" width="12" height="8"/><rect x="72" y="88" width="12" height="8"/><rect x="96" y="88" width="12" height="8"/><rect x="120" y="88" width="12" height="8"/><rect x="144" y="88" width="12" height="8"/><rect x="168" y="88" width="12" height="8"/><rect x="192" y="88" width="12" height="8"/><rect x="232" y="34" width="32" height="136"/><rect x="238" y="22" width="20" height="12"/><path d="M244 22 Q248 12 252 22 Z"/>',
+  pintu: '<path d="M120 170 V144 Q120 128 132 128 Q144 128 144 144 V170 Z"/>' };
+REKA.uthmaniyah = { nama: 'Masjid Uthmaniyah', nota: 'Kubah besar, menara pensel', atas: 12, lanjut: 1,
+  bentuk: '<rect x="70" y="112" width="160" height="58"/><path d="M76 112 Q76 90 104 88 L104 112 Z"/><path d="M224 112 Q224 90 196 88 L196 112 Z"/><path d="M98 112 Q98 52 150 46 Q202 52 202 112 Z"/><rect x="147" y="30" width="6" height="18"/><rect x="40" y="40" width="12" height="130"/><path d="M38 40 L46 12 L54 40 Z"/><rect x="248" y="40" width="12" height="130"/><path d="M246 40 L254 12 L262 40 Z"/>',
+  pintu: '<path d="M140 170 V150 Q150 138 160 150 V170 Z"/>' };
+REKA.nusantara = { nama: 'Masjid Nusantara', nota: 'Bumbung tiga tingkat, mustaka', atas: 20, lanjut: 1,
+  bentuk: '<rect x="70" y="120" width="160" height="50"/><path d="M36 120 L88 94 L212 94 L264 120 Z"/><path d="M78 94 L116 72 L184 72 L222 94 Z"/><path d="M110 72 L150 40 L190 72 Z"/><rect x="146" y="20" width="8" height="22"/>',
+  pintu: '<rect x="138" y="142" width="24" height="28"/>' };
 var KUNCI_REKA = ['Andalusia', 'Uthmaniyah', 'Nusantara'];
+/* Reka yang boleh dipilih: 3 asas; semua 6 selepas masjid pertama siap */
+function rekaBoleh() { return Object.keys(REKA).filter(function (k) { return !REKA[k].lanjut || (S.galeri || []).length; }); }
 var svgN = 0;
 function masjidSVG(reka, frac, opt) {
   opt = opt || {}; var r = REKA[reka] || REKA.kubah, id = 'm' + (++svgN);
@@ -313,7 +327,7 @@ document.querySelectorAll('nav.bawah button').forEach(function (b) { b.onclick =
 
 /* ===================== MULA ===================== */
 function renderMula() {
-  $('mReka').innerHTML = Object.keys(REKA).map(function (k) {
+  $('mReka').innerHTML = Object.keys(REKA).filter(function (k) { return !REKA[k].lanjut; }).map(function (k) {
     var r = REKA[k];
     return '<button type="button" class="pil' + (S.reka === k ? ' on' : '') + '" data-r="' + k + '">' + masjidSVG(k, 1) + '<span style="flex:1"><b class="h" style="font-size:17px;font-weight:700">' + r.nama + '</b><small>' + r.nota + '</small></span></button>';
   }).join('');
@@ -361,8 +375,10 @@ function renderUtama() {
   $('uMbar').style.width = bata + '%';
   $('uMbata').textContent = bata + '/100 bata';
   $('uMmata').textContent = k.masjid.toLocaleString('en') + '/' + sas.toLocaleString('en') + ' mata';
-  $('uManggar').textContent = frac >= 1 ? 'Siap!' : anggaran(sas - k.masjid, k, K.RAYA);
-  $('uMlabel').textContent = x.didedah ? 'Hadiah dibuka' : frac >= 1 ? 'Siap! Buka hadiah' : 'Hadiah rahsia';
+  var rr = R();
+  $('uManggar').textContent = frac >= 1 ? 'Siap!' : rr.akhir && K.S(now) > rr.akhir ? 'Tamat ' + labelTarikh(rr.akhir).replace(/ \d{4}$/, '') : anggaran(sas - k.masjid, k, rr.akhir);
+  $('uMlabel').textContent = rr.didedah ? 'Ketik: bina seterusnya' : frac >= 1 ? 'Siap! Buka hadiah' : 'Hadiah rahsia';
+  $('uMtajuk').textContent = rr.n ? 'Masjid ke-' + (rr.n + 1) : 'Masjid Misteri Saya';
   // hajat
   var hs = statusHajat();
   if (!S.hajat) { $('uHtajuk').textContent = misiNama(); $('uHangka').textContent = ''; $('uHbar').style.width = '0'; $('uHnota').textContent = 'Tulis 1 hadiah yang awak nak. Ketik di sini.'; }
@@ -502,8 +518,9 @@ function renderRekod() {
   $('rJumlah').textContent = k.semua.toLocaleString('en') + ' mata';
   $('rPecah').textContent = 'Masjid: ' + k.masjid.toLocaleString('en') + ' · Hajat: ' + k.hajat.toLocaleString('en') + ' · Bonus 7 hari penuh +50, 30 hari +300';
   var sas = sasaranMasjid(), frac = Math.min(1, k.masjid / sas);
-  var g = '<div class="pil">' + masjidSVG(S.reka, frac) + '<span style="flex:1"><b>' + REKA[S.reka || 'kubah'].nama + '</b><small>' + (frac >= 1 ? 'Siap · ' + (ib().didedah ? 'hadiah dibuka' : 'hadiah menunggu') : 'Sedang dibina · ' + Math.floor(frac * 100) + '%') + '</small></span></div>';
-  g += KUNCI_REKA.map(function (n) { return '<div class="pil" style="opacity:.6"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#5d6b67" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span style="flex:1"><b>Masjid ' + n + '</b><small>Terbuka selepas masjid pertama siap</small></span></div>'; }).join('');
+  var g = (S.galeri || []).map(function (m) { return '<div class="pil">' + masjidSVG(m.reka, 1) + '<span style="flex:1"><b>' + (REKA[m.reka] || REKA.kubah).nama + '</b><small>Siap ' + labelTarikh(m.siap) + ' · ' + (+m.mata || 0).toLocaleString('en') + ' mata' + (m.hadiah ? '<br>Hadiah: ' + esc(m.hadiah) : '') + '</small></span></div>'; }).join('');
+  g += '<div class="pil">' + masjidSVG(S.reka, frac) + '<span style="flex:1"><b>' + REKA[S.reka || 'kubah'].nama + '</b><small>' + (frac >= 1 ? 'Siap · ' + (R().didedah ? 'hadiah dibuka' : 'hadiah menunggu') : 'Sedang dibina · ' + Math.floor(frac * 100) + '%') + '</small></span></div>';
+  if (!(S.galeri || []).length) g += KUNCI_REKA.map(function (n) { return '<div class="pil" style="opacity:.6"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#5d6b67" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span style="flex:1"><b>Masjid ' + n + '</b><small>Terbuka selepas masjid pertama siap</small></span></div>'; }).join('');
   $('rGaleri').innerHTML = g;
 }
 
@@ -526,7 +543,7 @@ $('tTukarReka').onclick = function () {
   var frac = Math.min(1, kiraSemua().masjid / sasaranMasjid());
   if (frac >= 1) { toast('Masjid ini dah siap. Tak boleh tukar lagi.'); return; }
   var h = '<div class="sb"><div><div class="h" style="font-size:22px">Tukar masjid</div><div class="kecil">Bata dan mata awak kekal. Rupa masjid sahaja yang bertukar.</div></div><button type="button" class="ikon" id="rkTutup" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5b4f" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rekamasjid">' +
-    Object.keys(REKA).map(function (k) { var r = REKA[k]; return '<button type="button" class="pil' + (S.reka === k ? ' on' : '') + '" data-rk="' + k + '">' + masjidSVG(k, frac) + '<span style="flex:1"><b class="h" style="font-size:17px;font-weight:700">' + r.nama + '</b><small>' + (S.reka === k ? 'Masjid awak sekarang' : r.nota) + '</small></span></button>'; }).join('') + '</div>';
+    rekaBoleh().map(function (k) { var r = REKA[k]; return '<button type="button" class="pil' + (S.reka === k ? ' on' : '') + '" data-rk="' + k + '">' + masjidSVG(k, frac) + '<span style="flex:1"><b class="h" style="font-size:17px;font-weight:700">' + r.nama + '</b><small>' + (S.reka === k ? 'Masjid awak sekarang' : r.nota) + '</small></span></button>'; }).join('') + '</div>';
   $('lembar').innerHTML = h; $('lapis').classList.remove('hidden');
   $('rkTutup').onclick = tutup;
   $('lembar').querySelectorAll('[data-rk]').forEach(function (b) { b.onclick = function () {
@@ -586,7 +603,7 @@ async function fb() {
   return FB;
 }
 function profilData() {
-  return { nama: S.nama || '', jantina: S.jantina || '', reka: S.reka || 'kubah', mula: S.mula || '', hajat: S.hajat || null, kemaskini: Date.now() };
+  return { nama: S.nama || '', jantina: S.jantina || '', reka: S.reka || 'kubah', mula: S.mula || '', masjid_ke: S.ke || 0, masjid_mula_ke: S.mulaKe || '', galeri: S.galeri || [], hajat: S.hajat || null, kemaskini: Date.now() };
 }
 async function mulaPaut() {
   var b = $('tPaut'); if (b) { b.disabled = true; b.textContent = 'Menyediakan kod...'; }
@@ -651,7 +668,10 @@ function panelIb() {
     if (hs === 'tuntut' || hs === 'lulus') h += '<button type="button" class="btn emas" id="ibBeri">Dah beri hadiah</button>';
   }
   h += '</div>';
-  h += '<div class="kad" style="display:flex;flex-direction:column;gap:8px"><p class="lbl" style="margin:0">MASJID MISTERI (RAHSIA)</p><label class="kecil" for="ibRahsia">Hadiah rahsia bila masjid siap</label><input id="ibRahsia" type="text" maxlength="60" value="' + esc(x.rahsia || '') + '" placeholder="Contoh: Jam tangan + makan di luar"><label class="kecil" for="ibMm">Sasaran mata (cadangan 4,000 sampai Raya)</label><input id="ibMm" type="number" min="500" step="250" value="' + sasaranMasjid() + '"><div class="kecil">Sekarang: ' + k.masjid.toLocaleString('en') + ' mata · ' + anggaran(sasaranMasjid() - k.masjid, k, K.RAYA) + '</div><button type="button" class="btn" id="ibSimpanM">Simpan</button>' + (k.masjid >= sasaranMasjid() && !x.didedah ? '<button type="button" class="btn emas" id="ibDedah">Dedahkan hadiah kepada anak</button>' : '') + '</div>';
+  var rr = R(), mx = rr.n ? ((x.mk = x.mk || {})[rr.n] = x.mk[rr.n] || {}) : x, rahsiaKini = mx.rahsia || '';
+  h += '<div class="kad" style="display:flex;flex-direction:column;gap:8px"><p class="lbl" style="margin:0">' + (rr.n ? 'MASJID KE-' + (rr.n + 1) + ' (RAHSIA)' : 'MASJID MISTERI (RAHSIA)') + '</p><label class="kecil" for="ibRahsia">Hadiah rahsia bila masjid siap</label><input id="ibRahsia" type="text" maxlength="60" value="' + esc(rahsiaKini) + '" placeholder="Contoh: Jam tangan + makan di luar"><label class="kecil" for="ibMm">Sasaran mata' + (rr.n ? '' : ' (cadangan 4,000 sampai Raya)') + '</label><input id="ibMm" type="number" min="500" step="250" value="' + sasaranMasjid() + '">' +
+    (rr.n ? '<label class="kecil" for="ibMakhir">Tarikh tamat masjid ini</label><input id="ibMakhir" type="date" value="' + (rr.akhir || K.tambah(K.S(kini()), 60)) + '" ' + 'style="width:100%;height:50px;border-radius:14px;border:2px solid var(--garis);padding:0 14px;font-size:16px;font-weight:700;background:#fff"' + '>' : '') +
+    '<div class="kecil">Sekarang: ' + k.masjid.toLocaleString('en') + ' mata · ' + anggaran(sasaranMasjid() - k.masjid, k, rr.akhir) + '</div><button type="button" class="btn" id="ibSimpanM">Simpan</button>' + (k.masjid >= sasaranMasjid() && !rr.didedah ? '<button type="button" class="btn emas" id="ibDedah">Dedahkan hadiah kepada anak</button>' : '') + '</div>';
   h += '<button type="button" class="btn garis" id="ibPin">Tukar PIN</button>';
   $('lembar').innerHTML = h; $('lapis').classList.remove('hidden');
   $('ibTutup').onclick = function () { tutup(); render(); };
@@ -660,21 +680,42 @@ function panelIb() {
   if ($('ibLulus')) $('ibLulus').onclick = function () { var akhir = $('ibAkhir').value; if (!akhir || akhir < K.S(kini())) { toast('Pilih tarikh tamat misi (hari ini atau selepasnya).'); return; } x.misi_nama = $('ibMisi').value.trim() || 'Misi Cabaran'; x.misi_akhir = akhir; x.hajat_untuk = S.hajat.t; x.hajat_status = 'lulus'; x.hajat_mata = Math.max(50, +$('ibHm').value || 700); x.hajat_mesej = $('ibHmesej').value.trim(); x.hajat_lulus = K.S(kini()); x.hajat_diberi = false; save(); toast('Hajat diluluskan.'); panelIb(); };
   if ($('ibTolak')) $('ibTolak').onclick = function () { x.hajat_untuk = S.hajat.t; x.hajat_status = 'tolak'; x.hajat_mesej = $('ibHmesej').value.trim(); save(); panelIb(); };
   if ($('ibBeri')) $('ibBeri').onclick = function () { x.hajat_diberi = true; save(); toast('Tahniah! Hadiah ditanda diberi.'); panelIb(); };
-  $('ibSimpanM').onclick = function () { x.rahsia = $('ibRahsia').value.trim(); x.masjid_mata = Math.max(500, +$('ibMm').value || 4000); x.masjid_mula = x.masjid_mula || S.mula; save(); toast('Disimpan.'); panelIb(); };
-  if ($('ibDedah')) $('ibDedah').onclick = function () { if (!x.rahsia) { toast('Isi hadiah rahsia dahulu.'); return; } x.didedah = x.rahsia; save(); tutup(); S.lihatSiap = 0; save(); render(); };
+  $('ibSimpanM').onclick = function () {
+    mx.rahsia = $('ibRahsia').value.trim();
+    if (rr.n) { var ak = $('ibMakhir').value; if (!ak || ak < K.S(kini())) { toast('Pilih tarikh tamat (hari ini atau selepasnya).'); return; } mx.mata = Math.max(500, +$('ibMm').value || 4000); mx.akhir = ak; }
+    else { x.masjid_mata = Math.max(500, +$('ibMm').value || 4000); x.masjid_mula = x.masjid_mula || S.mula; }
+    save(); toast('Disimpan.'); panelIb();
+  };
+  if ($('ibDedah')) $('ibDedah').onclick = function () { if (!mx.rahsia) { toast('Isi hadiah rahsia dahulu.'); return; } mx.didedah = mx.rahsia; save(); tutup(); S.lihatSiap = 0; save(); render(); };
   $('ibPin').onclick = function () { S.pin = null; save(); $('tIb').onclick(); };
 }
 
 /* ===================== MASJID SIAP ===================== */
 function bukaSiap() {
-  var x = ib(), k = kiraSemua();
+  var x = { didedah: R().didedah }, k = kiraSemua();
   var h = '<div class="siap" style="border-radius:20px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center">' +
     '<div class="lbl" style="color:var(--emas);margin:0">' + labelTarikh(K.S(kini())).toUpperCase() + '</div><div class="h" style="font-size:30px">Masjid awak dah siap!</div><div style="font-size:14px;color:#cfe5df">100/100 bata · ' + k.masjid.toLocaleString('en') + ' mata</div>' +
     '<div style="width:100%;max-width:320px">' + masjidSVG(S.reka, 1) + '</div>';
   if (x.didedah) h += '<div class="hadiah" style="width:100%"><div class="lbl" style="color:#9a5b12;margin:0">HADIAH DARIPADA IBU &amp; AYAH</div><div class="h" style="font-size:25px;margin-top:4px">' + esc(x.didedah) + '</div><div class="kecil" style="margin-top:6px">Tahniah ' + esc(S.nama) + ', istiqamah sampai siap. Kami bangga.</div></div>';
   else h += '<div class="hadiah" style="width:100%"><div class="h" style="font-size:20px">Hadiah misteri menunggu!</div><div class="kecil" style="margin-top:6px">Minta ibu atau ayah buka hadiah ' + (dipautkan() ? 'di Famili Pintar.' : 'dalam mod ibu bapa (Tetapan).') + '</div></div>';
+  if (x.didedah) h += '<button type="button" class="btn emas" id="sBaru" style="width:100%">Bina masjid seterusnya</button>';
   h += '<div class="row" style="width:100%"><button type="button" class="btn garis" id="sTutup">Tutup</button><a class="btn" style="background:#25d366;color:#0b2e1c" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Alhamdulillah, ' + (S.nama || 'saya') + ' dah siap bina ' + REKA[S.reka || 'kubah'].nama + ' dengan solat di JomSolat! Cuba juga: https://jomsolat.familipintar.com/') + '">Kongsi WhatsApp</a></div></div>';
   $('lembar').innerHTML = h; $('lapis').classList.remove('hidden'); $('sTutup').onclick = tutup;
+  if ($('sBaru')) $('sBaru').onclick = pilihMasjidBaru;
+}
+/* Masjid seterusnya: masjid siap masuk galeri, anak pilih reka (6 pilihan), mula dari 0 bata */
+function pilihMasjidBaru() {
+  var h = '<div class="sb"><div><div class="h" style="font-size:22px">Pilih masjid seterusnya</div><div class="kecil">Masjid ' + REKA[S.reka || 'kubah'].nama.replace('Masjid ', '') + ' kekal dalam galeri awak.</div></div><button type="button" class="ikon" id="nbTutup" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5b4f" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rekamasjid">' +
+    Object.keys(REKA).map(function (k) { var r = REKA[k]; return '<button type="button" class="pil" data-nb="' + k + '">' + masjidSVG(k, 1) + '<span style="flex:1"><b class="h" style="font-size:17px;font-weight:700">' + r.nama + '</b><small>' + (r.lanjut ? 'Baru dibuka · ' : '') + r.nota + '</small></span></button>'; }).join('') + '</div>';
+  $('lembar').innerHTML = h; $('lapis').classList.remove('hidden');
+  $('nbTutup').onclick = tutup;
+  $('lembar').querySelectorAll('[data-nb]').forEach(function (b) { b.onclick = function () {
+    var rr = R(), k = kiraSemua(), t = K.S(kini());
+    S.galeri = S.galeri || [];
+    S.galeri.push({ reka: S.reka || 'kubah', mula: rr.mula, siap: t, mata: k.masjid, sas: rr.mata, hadiah: rr.didedah });
+    S.ke = (S.ke || 0) + 1; S.mulaKe = t; S.reka = b.dataset.nb; S.lihatSiap = 0; save(); syncProfil();
+    tutup(); tunjuk('sUtama'); toast('Bismillah, mula bina ' + REKA[S.reka].nama + '!');
+  }; });
 }
 
 /* ===================== RENDER ===================== */
@@ -694,6 +735,6 @@ else { if (S.zon === 'auto') mintaLokasi(); tunjuk('sUtama'); }
 if (S.uid) dengarIB();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
-<script src="cara-guna.js?v=2" defer></script>
+<script src="cara-guna.js?v=3" defer></script>
 </body>
 </html>
