@@ -465,7 +465,7 @@ function simpanTanda() {
   var m = K.mataWaktu(T.t, T.w, e, null); toast('Alhamdulillah! +' + m + ' mata' + (e.jm ? ' (+jemaah bila disahkan)' : ''));
   render();
 }
-function tutup() { $('lapis').classList.add('hidden'); $('lembar').innerHTML = ''; }
+function tutup() { $('lapis').classList.add('hidden'); $('lembar').innerHTML = ''; lihatRahsiaIb = false; }
 $('lapis').onclick = function (ev) { if (ev.target === $('lapis')) tutup(); };
 
 /* ===================== HAJAT ===================== */
@@ -665,6 +665,7 @@ function cadanganMisi(akhir) {
   var kadar = n >= 3 ? Math.max(10, k.semua / n) : 55;
   return Math.max(100, Math.round(hari * kadar * 0.85 / 50) * 50);
 }
+var lihatRahsiaIb = false;   // hadiah rahsia disembunyikan secara lalai
 function panelIb() {
   var x = S.ibL, k = kiraSemua(), m = K.menunggu(S.hari, x.sah || {}), hs = statusHajat();
   var h = '<div class="sb"><div class="h" style="font-size:21px">Mod ibu bapa</div><button type="button" class="ikon" id="ibTutup" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5b4f" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
@@ -678,7 +679,7 @@ function panelIb() {
   }
   h += '</div>';
   var rr = R(), mx = rr.n ? ((x.mk = x.mk || {})[rr.n] = x.mk[rr.n] || {}) : x, rahsiaKini = mx.rahsia || '';
-  h += '<div class="kad" style="display:flex;flex-direction:column;gap:8px"><p class="lbl" style="margin:0">' + (rr.n ? 'MASJID KE-' + (rr.n + 1) + ' (RAHSIA)' : 'MASJID MISTERI (RAHSIA)') + '</p><label class="kecil" for="ibRahsia">Hadiah rahsia bila masjid siap</label><input id="ibRahsia" type="text" maxlength="60" value="' + esc(rahsiaKini) + '" placeholder="Contoh: Jam tangan + makan di luar"><label class="kecil" for="ibMm">Sasaran mata' + (rr.n ? '' : ' (cadangan 4,000 sampai Raya)') + '</label><input id="ibMm" type="number" min="500" step="250" value="' + sasaranMasjid() + '">' +
+  h += '<div class="kad" style="display:flex;flex-direction:column;gap:8px"><p class="lbl" style="margin:0">' + (rr.n ? 'MASJID KE-' + (rr.n + 1) + ' (RAHSIA)' : 'MASJID MISTERI (RAHSIA)') + '</p>' + (rahsiaKini && !lihatRahsiaIb ? '<div class="kecil">Hadiah rahsia bila masjid siap</div><div class="sb" style="border:2px solid var(--garis);border-radius:14px;padding:10px 14px"><b>●●●●●● <span class="kecil">(tersembunyi)</span></b><button type="button" class="cip" id="ibLihatR">Lihat / ubah</button></div>' : '<label class="kecil" for="ibRahsia">Hadiah rahsia bila masjid siap</label><input id="ibRahsia" type="text" maxlength="60" value="' + esc(rahsiaKini) + '" placeholder="Contoh: Jam tangan + makan di luar">') + '<label class="kecil" for="ibMm">Sasaran mata' + (rr.n ? '' : ' (cadangan 4,000 sampai Raya)') + '</label><input id="ibMm" type="number" min="500" step="250" value="' + sasaranMasjid() + '">' +
     (rr.n ? '<label class="kecil" for="ibMakhir">Tarikh tamat masjid ini</label><input id="ibMakhir" type="date" value="' + (rr.akhir || K.tambah(K.S(kini()), 60)) + '" ' + 'style="width:100%;height:50px;border-radius:14px;border:2px solid var(--garis);padding:0 14px;font-size:16px;font-weight:700;background:#fff"' + '>' : '') +
     '<div class="kecil">Sekarang: ' + k.masjid.toLocaleString('en') + ' mata · ' + anggaran(sasaranMasjid() - k.masjid, k, rr.akhir) + '</div><button type="button" class="btn" id="ibSimpanM">Simpan</button>' + (k.masjid >= sasaranMasjid() && !rr.didedah ? '<button type="button" class="btn emas" id="ibDedah">Dedahkan hadiah kepada anak</button>' : '') + '</div>';
   h += '<button type="button" class="btn garis" id="ibPin">Tukar PIN</button>';
@@ -689,8 +690,10 @@ function panelIb() {
   if ($('ibLulus')) $('ibLulus').onclick = function () { var akhir = $('ibAkhir').value; if (!akhir || akhir < K.S(kini())) { toast('Pilih tarikh tamat misi (hari ini atau selepasnya).'); return; } x.misi_nama = $('ibMisi').value.trim() || 'Misi Cabaran'; x.misi_akhir = akhir; x.hajat_untuk = S.hajat.t; x.hajat_status = 'lulus'; x.hajat_mata = Math.max(50, +$('ibHm').value || 700); x.hajat_mesej = $('ibHmesej').value.trim(); x.hajat_lulus = K.S(kini()); x.hajat_diberi = false; save(); toast('Hajat diluluskan.'); panelIb(); };
   if ($('ibTolak')) $('ibTolak').onclick = function () { x.hajat_untuk = S.hajat.t; x.hajat_status = 'tolak'; x.hajat_mesej = $('ibHmesej').value.trim(); save(); panelIb(); };
   if ($('ibBeri')) $('ibBeri').onclick = function () { x.hajat_diberi = true; save(); toast('Tahniah! Hadiah ditanda diberi.'); panelIb(); };
+  if ($('ibLihatR')) $('ibLihatR').onclick = function () { lihatRahsiaIb = true; panelIb(); };
   $('ibSimpanM').onclick = function () {
-    mx.rahsia = $('ibRahsia').value.trim();
+    if ($('ibRahsia')) mx.rahsia = $('ibRahsia').value.trim();
+    lihatRahsiaIb = false;   // sembunyi semula selepas simpan
     if (rr.n) { var ak = $('ibMakhir').value; if (!ak || ak < K.S(kini())) { toast('Pilih tarikh tamat (hari ini atau selepasnya).'); return; } mx.mata = Math.max(500, +$('ibMm').value || 4000); mx.akhir = ak; }
     else { x.masjid_mata = Math.max(500, +$('ibMm').value || 4000); x.masjid_mula = x.masjid_mula || S.mula; }
     save(); toast('Disimpan.'); panelIb();
