@@ -76,7 +76,7 @@ nav.bawah button.on{color:var(--hijau);font-weight:800}
 .nota{background:var(--kuning);color:var(--perang);border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:700}
 .langkah{display:flex;gap:12px;padding-bottom:12px}
 .langkah i{width:30px;height:30px;border-radius:15px;flex:none;display:flex;align-items:center;justify-content:center;font:800 13px Nunito;font-style:normal;background:var(--krim);color:#6f6a5c}
-.langkah i.ok{background:var(--hijau2);color:#fff}.langkah i.kini{background:var(--emas);color:var(--teks)}
+.langkah i.ok{background:var(--hijau2);color:#fff}.langkah i.gagal{background:#f3d6cc;color:#8a2b12}.langkah i.kini{background:var(--emas);color:var(--teks)}
 .rekamasjid{display:flex;flex-direction:column;gap:10px}
 .rekamasjid .pil svg{width:110px;height:64px;flex:none}
 .grid14{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -268,7 +268,7 @@ function sasaranMasjid() { return R().mata; }
 function kiraSemua() {
   var hari = K.S(kini()), h = K.harian(S.hari, sahPeta(), hari);
   var masjid = K.jumlah(h, mulaMasjid(), R().akhir), x = ib(), hajat = 0;
-  if (S.hajat && x.hajat_untuk === S.hajat.t && x.hajat_status === 'lulus') hajat = K.jumlah(h, x.hajat_lulus || S.hajat.d, null);
+  if (S.hajat && x.hajat_untuk === S.hajat.t && x.hajat_status === 'lulus') hajat = K.jumlah(h, x.hajat_lulus || S.hajat.d, misiAkhir());   // mata dikira sampai tarikh misi tamat sahaja
   return { h: h, masjid: masjid, hajat: hajat, streak: h.streak, semua: K.jumlah(h) };
 }
 
@@ -384,11 +384,12 @@ function renderUtama() {
   if (!S.hajat) { $('uHtajuk').textContent = misiNama(); $('uHangka').textContent = ''; $('uHbar').style.width = '0'; $('uHnota').textContent = 'Tulis 1 hadiah yang awak nak. Ketik di sini.'; }
   else {
     $('uHtajuk').textContent = misiNama() + ': ' + S.hajat.teks;
-    if (hs === 'lulus' || hs === 'tuntut' || hs === 'diberi') {
+    if (hs === 'gagal') { $('uHangka').textContent = ''; $('uHbar').style.width = '0'; $('uHnota').textContent = 'Misi tak berjaya kali ni. Jangan putus asa! Ketik untuk cuba misi baru.'; }
+    else if (hs === 'lulus' || hs === 'tuntut' || hs === 'diberi') {
       var sasH = +x.hajat_mata || 1, p = Math.min(1, k.hajat / sasH);
       $('uHangka').textContent = Math.min(k.hajat, sasH).toLocaleString('en') + ' / ' + sasH.toLocaleString('en');
       $('uHbar').style.width = Math.round(p * 100) + '%';
-      $('uHnota').textContent = hs === 'diberi' ? 'Alhamdulillah, hadiah dah diterima!' : p >= 1 ? 'Cukup! Ketik untuk tuntut hadiah.' : K.S(kini()) > misiAkhir() ? 'Misi tamat ' + labelTarikh(misiAkhir()) + '. Tanya ibu bapa ya.' : (sasH - k.hajat).toLocaleString('en') + ' mata lagi · tamat ' + labelTarikh(misiAkhir()).replace(/ \d{4}$/, '') + ' · ' + anggaran(sasH - k.hajat, k, misiAkhir());
+      $('uHnota').textContent = hs === 'diberi' ? 'Alhamdulillah, hadiah dah diterima!' : p >= 1 ? 'Cukup! Ketik untuk tuntut hadiah.' : kiraDetik(sasH - k.hajat) + ' · ' + anggaran(sasH - k.hajat, k, misiAkhir());
     } else { $('uHangka').textContent = ''; $('uHbar').style.width = '0'; $('uHnota').textContent = hs === 'tolak' ? 'Ibu bapa minta tukar hajat. Ketik untuk lihat.' : 'Menunggu ibu atau ayah tetapkan mata.'; }
   }
   // 5 waktu
@@ -475,27 +476,35 @@ function statusHajat() {
   if (x.hajat_diberi) return 'diberi';
   if (x.hajat_status === 'tolak') return 'tolak';
   if (S.hajat.tuntut) return 'tuntut';
-  return x.hajat_status === 'lulus' ? 'lulus' : 'menunggu';
+  if (x.hajat_status !== 'lulus') return 'menunggu';
+  /* Lepas tarikh tamat dan mata tak cukup: misi tak berjaya (anak boleh tulis hajat baru) */
+  if (K.S(kini()) > misiAkhir() && kiraSemua().hajat < (+x.hajat_mata || 1)) return 'gagal';
+  return 'lulus';
 }
+/* Kira detik misi: "Tinggal 5 hari · perlu 320 mata lagi" */
+function bakiHari() { return Math.max(0, Math.round((K.P(misiAkhir()) - K.P(K.S(kini()))) / 864e5) + 1); }
+function kiraDetik(baki) { var d = bakiHari(); return (d <= 1 ? 'Hari terakhir!' : 'Tinggal ' + d + ' hari') + ' · perlu ' + baki.toLocaleString('en') + ' mata lagi'; }
 function renderHajat() {
-  var hs = statusHajat(), x = ib(), k = kiraSemua(), boleh = hs === 'tiada' || hs === 'tolak' || hs === 'diberi';
+  var hs = statusHajat(), x = ib(), k = kiraSemua(), boleh = hs === 'tiada' || hs === 'tolak' || hs === 'diberi' || hs === 'gagal';
   $('hJudul').textContent = misiNama();
   $('hTeks').disabled = !boleh; $('hHantar').classList.toggle('hidden', !boleh);
   if (document.activeElement !== $('hTeks')) $('hTeks').value = S.hajat && !boleh ? S.hajat.teks : (hs === 'tolak' ? S.hajat.teks : '');
-  $('hHantar').textContent = hs === 'diberi' ? 'Hantar hajat baru' : 'Hantar hajat';
+  $('hHantar').textContent = hs === 'diberi' || hs === 'gagal' ? 'Hantar hajat baru' : 'Hantar hajat';
+  if (hs === 'gagal' && document.activeElement !== $('hTeks')) $('hTeks').value = '';
   var L = [
     ['Hajat dihantar', S.hajat ? labelTarikh(S.hajat.d) : 'Tulis hajat di atas', S.hajat ? 'ok' : 'kini'],
-    [hs === 'tolak' ? 'Ibu bapa minta tukar' : x.hajat_untuk === (S.hajat && S.hajat.t) && x.hajat_status === 'lulus' ? 'Diluluskan: ' + (+x.hajat_mata).toLocaleString('en') + ' mata' : 'Ibu atau ayah tetapkan mata', x.hajat_mesej && x.hajat_untuk === (S.hajat && S.hajat.t) ? '“' + x.hajat_mesej + '”' : dipautkan() ? 'Melalui Famili Pintar' : 'Melalui mod ibu bapa di Tetapan', hs === 'menunggu' && S.hajat ? 'kini' : (hs === 'lulus' || hs === 'tuntut' || hs === 'diberi') ? 'ok' : ''],
-    ['Kumpul mata dengan solat', hs === 'lulus' ? 'Sedang berjalan · misi tamat ' + labelTarikh(misiAkhir()) : '', hs === 'lulus' ? 'kini' : (hs === 'tuntut' || hs === 'diberi') ? 'ok' : ''],
+    [hs === 'tolak' ? 'Ibu bapa minta tukar' : x.hajat_untuk === (S.hajat && S.hajat.t) && x.hajat_status === 'lulus' ? 'Diluluskan: ' + (+x.hajat_mata).toLocaleString('en') + ' mata' : 'Ibu atau ayah tetapkan mata', x.hajat_mesej && x.hajat_untuk === (S.hajat && S.hajat.t) ? '“' + x.hajat_mesej + '”' : dipautkan() ? 'Melalui Famili Pintar' : 'Melalui mod ibu bapa di Tetapan', hs === 'menunggu' && S.hajat ? 'kini' : (hs === 'lulus' || hs === 'tuntut' || hs === 'diberi' || hs === 'gagal') ? 'ok' : ''],
+    hs === 'gagal' ? ['Misi tak berjaya', 'Tamat ' + labelTarikh(misiAkhir()) + ' · ' + k.hajat.toLocaleString('en') + '/' + (+x.hajat_mata).toLocaleString('en') + ' mata. Tulis hajat baru dan cuba lagi!', 'gagal']
+      : ['Kumpul mata dengan solat', hs === 'lulus' ? 'Sedang berjalan · misi tamat ' + labelTarikh(misiAkhir()) : '', hs === 'lulus' ? 'kini' : (hs === 'tuntut' || hs === 'diberi') ? 'ok' : ''],
     ['Tuntut hadiah', hs === 'tuntut' ? 'Menunggu ibu bapa beri' : hs === 'diberi' ? 'Dah diterima' : 'Ibu bapa tekan “Dah beri”', hs === 'tuntut' ? 'kini' : hs === 'diberi' ? 'ok' : '']
   ];
-  $('hStatus').innerHTML = '<p class="lbl">STATUS</p>' + L.map(function (l, i) { return '<div class="langkah"><i class="' + l[2] + '">' + (l[2] === 'ok' ? '✓' : i + 1) + '</i><div><b style="font-size:14.5px">' + esc(l[0]) + '</b><div class="kecil">' + esc(l[1]) + '</div></div></div>'; }).join('');
+  $('hStatus').innerHTML = '<p class="lbl">STATUS</p>' + L.map(function (l, i) { return '<div class="langkah"><i class="' + l[2] + '">' + (l[2] === 'ok' ? '✓' : l[2] === 'gagal' ? '✕' : i + 1) + '</i><div><b style="font-size:14.5px">' + esc(l[0]) + '</b><div class="kecil">' + esc(l[1]) + '</div></div></div>'; }).join('');
   var p = $('hProg');
   if (hs === 'lulus' || hs === 'tuntut') {
     var sas = +x.hajat_mata || 1, pc = Math.min(1, k.hajat / sas);
     p.classList.remove('hidden');
     p.innerHTML = '<div class="sb"><div class="h" style="font-size:18px;font-weight:700">' + esc(S.hajat.teks) + '</div><b style="color:var(--emas)">' + Math.min(k.hajat, sas).toLocaleString('en') + ' / ' + sas.toLocaleString('en') + '</b></div><div class="bar" style="background:rgba(255,255,255,.18)"><i style="width:' + Math.round(pc * 100) + '%;background:var(--emas)"></i></div>' +
-      (pc >= 1 && hs === 'lulus' ? '<button type="button" class="btn emas" id="hTuntut">Tuntut hadiah</button>' : '<div style="font-size:12.5px;color:#cfe5df">' + (hs === 'tuntut' ? 'Dah dituntut. Tunggu ibu bapa ya!' : (sas - k.hajat).toLocaleString('en') + ' mata lagi · ' + anggaran(sas - k.hajat, k, misiAkhir())) + '</div>');
+      (pc >= 1 && hs === 'lulus' ? '<button type="button" class="btn emas" id="hTuntut">Tuntut hadiah</button>' : '<div style="font-size:12.5px;color:#cfe5df">' + (hs === 'tuntut' ? 'Dah dituntut. Tunggu ibu bapa ya!' : kiraDetik(sas - k.hajat) + ' · ' + anggaran(sas - k.hajat, k, misiAkhir())) + '</div>');
     if ($('hTuntut')) $('hTuntut').onclick = tuntutHajat;
   } else p.classList.add('hidden');
 }
@@ -735,6 +744,6 @@ else { if (S.zon === 'auto') mintaLokasi(); tunjuk('sUtama'); }
 if (S.uid) dengarIB();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
-<script src="cara-guna.js?v=3" defer></script>
+<script src="cara-guna.js?v=4" defer></script>
 </body>
 </html>

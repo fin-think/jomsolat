@@ -13,7 +13,7 @@
       ['Cara dapat mata', 'Solat fardu dalam waktu +10. Awal waktu (dalam 30 minit) +5. Bonus Subuh +5. Berjemaah dengan ibu/ayah +5, di masjid +10 (selepas ibu bapa sahkan). Solat sunat ada mata sendiri.'],
       ['Terlepas solat?', 'Tekan nama waktu yang terlepas di baris 5 waktu bawah masjid, kemudian tanda sebagai <b>Qada</b> (+5).'],
       ['Streak', 'Solat cukup 5 waktu setiap hari. Setiap 7 hari berturut-turut dapat bonus +50, dan 30 hari berturut-turut dapat +300.'],
-      ['Misi Cabaran', 'Tab <b>Hajat</b>: tulis satu hadiah yang awak nak dan tekan <b>Hantar hajat</b>. Ibu atau ayah akan namakan misi, tetapkan tarikh tamat dan mata yang perlu dikumpul.'],
+      ['Misi Cabaran', 'Tab <b>Hajat</b>: tulis satu hadiah yang awak nak dan tekan <b>Hantar hajat</b>. Ibu atau ayah akan namakan misi, tetapkan tarikh tamat dan mata yang perlu dikumpul. Cepat cukup, cepat dapat hadiah! Tapi kalau tak cukup sebelum tarikh tamat, misi tak berjaya dan awak boleh cuba misi baru.'],
       ['Masjid Misteri', 'Setiap solat menambah bata. Bila 100 bata siap, tekan masjid awak untuk buka hadiah rahsia daripada ibu bapa.'],
       ['Masjid seterusnya', 'Lepas hadiah dibuka, tekan <b>Bina masjid seterusnya</b>. Pilih antara 6 masjid, termasuk Andalusia, Uthmaniyah dan Nusantara yang baru terbuka. Masjid lama kekal dalam galeri, dan ibu bapa tetapkan hadiah baru serta tarikh tamat.'],
       ['Tukar masjid', 'Nak rupa masjid lain? Di <b>Tetapan</b>, tekan <b>Tukar</b> pada Masjid saya. Bata dan mata awak kekal.'],
