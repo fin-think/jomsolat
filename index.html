@@ -200,7 +200,7 @@ nav.bawah button.on{color:var(--hijau);font-weight:800}
 
 <div id="lapis" class="lapis hidden" role="dialog" aria-modal="true"><div class="lembar" id="lembar"></div></div>
 
-<script src="kira.js?v=2"></script>
+<script src="kira.js?v=3"></script>
 <script>
 /* ===================== DATA & UTILITI ===================== */
 var K = JSK, KEY = 'jomsolat_v1';
@@ -395,7 +395,7 @@ function renderUtama() {
   // 5 waktu
   $('uW5').innerHTML = K.WAKTU.map(function (w) {
     var st = statusWaktu(t, w, now), e = S.hari[t] && S.hari[t].w && S.hari[t].w[w], wt = W(t);
-    var lbl = st === 'ok' || st === 'qada' ? '✓ +' + K.mataWaktu(t, w, e, sahPeta()) : st === 'kini' ? 'Sekarang' : st === 'lepas' ? 'Qada' : st === 'cuti' ? 'Cuti' : jam(wt[w]).replace(/ (pg|ptg|mlm)/, '');
+    var lbl = e && e.lupa && !(K.kunci(t, w) in sahPeta()) ? '⏳ Tunggu' : st === 'ok' || st === 'qada' ? '✓ +' + K.mataWaktu(t, w, e, sahPeta()) : st === 'kini' ? 'Sekarang' : st === 'lepas' ? 'Qada' : st === 'cuti' ? 'Cuti' : jam(wt[w]).replace(/ (pg|ptg|mlm)/, '');
     var cls = st === 'ok' || st === 'qada' ? 'ok' : st === 'kini' ? 'kini' : st === 'lepas' ? 'lepas' : st === 'cuti' ? 'cuti' : '';
     return '<button type="button" class="' + cls + '" data-w="' + w + '" aria-label="' + K.NAMA[w] + ' ' + lbl + '">' + K.NAMA[w] + '<small>' + lbl + '</small></button>';
   }).join('');
@@ -421,23 +421,30 @@ function bukaTanda(t, w) {
   if (st === 'nanti') { toast('Waktu ' + K.NAMA[w] + ' belum masuk (' + jam(W(t)[w]) + ').'); return; }
   if (st === 'cuti') { toast('Hari ini ditanda cuti solat.'); return; }
   var e = S.hari[t] && S.hari[t].w && S.hari[t].w[w];
-  if (e) { toast(K.NAMA[w] + ' dah ditanda: +' + K.mataWaktu(t, w, e, sahPeta()) + ' mata' + (e.jm && !(K.kunci(t, w) in sahPeta()) ? ' (jemaah menunggu pengesahan)' : '')); return; }
+  if (e) { var tg = !(K.kunci(t, w) in sahPeta()); toast(e.lupa && tg ? K.NAMA[w] + ': lupa rekod, menunggu ibu bapa sahkan (+' + K.M.fardu + ').' : K.NAMA[w] + ' dah ditanda: +' + K.mataWaktu(t, w, e, sahPeta()) + ' mata' + (e.jm && tg ? ' (jemaah menunggu pengesahan)' : '')); return; }
   var ws = waktuSemasa(now), dalam = ws.w === w && ws.t === t;
-  var awal = dalam && (minitKini(now) - ws.mula) <= 30;   // ws.mula negatif untuk Isyak selepas tengah malam
-  T = { t: t, w: w, qada: !dalam, awal: awal, jm: '', s: [] };
+  var minit = dalam ? Math.floor(minitKini(now) - ws.mula) : 0;   // ws.mula negatif untuk Isyak selepas tengah malam
+  T = { t: t, w: w, qada: !dalam, awal: dalam && minit <= 30, lewat: dalam ? K.tahapLewat(minit) : 0, minit: minit, lupa: false, bolehLupa: !dalam && t === K.S(now), jm: '', s: [] };
   lukisTanda(); $('lapis').classList.remove('hidden');
 }
 function ramadhan(t) { return t >= K.RAMADHAN[0] && t <= K.RAMADHAN[1]; }
 function lukisTanda() {
-  var e = { qada: T.qada, awal: T.awal, jm: T.jm, s: T.s }, jumlah = K.mataWaktu(T.t, T.w, e, null);
+  var e = { qada: T.qada, awal: T.awal, lewat: T.lewat, jm: T.jm, s: T.s }, jumlah = K.mataWaktu(T.t, T.w, e, null);
+  if (T.lupa) { var sp = {}; sp[K.kunci(T.t, T.w)] = true; jumlah = K.mataWaktu(T.t, T.w, { lupa: 1, s: T.s }, sp); }
   var jmTambah = !T.qada && T.jm ? (T.jm === 'masjid' ? K.M.masjid : K.M.ibubapa) : 0;
   var wt = W(T.t), sunat = K.SUNAT[T.w].filter(function (s) { return s[0] !== 'tarawih' || ramadhan(T.t); });
-  var h = '<div class="sb"><div><div class="h" style="font-size:22px">' + (T.qada ? 'Qada ' : 'Solat ') + K.NAMA[T.w] + '</div><div class="kecil">Masuk ' + jam(wt[T.w]) + ' · ' + labelTarikh(T.t) + '</div></div><button type="button" class="ikon" id="tTutup" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5b4f" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  var h = '<div class="sb"><div><div class="h" style="font-size:22px">' + (T.lupa ? 'Lupa rekod ' : T.qada ? 'Qada ' : 'Solat ') + K.NAMA[T.w] + '</div><div class="kecil">Masuk ' + jam(wt[T.w]) + ' · ' + labelTarikh(T.t) + '</div></div><button type="button" class="ikon" id="tTutup" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5b4f" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  /* Waktu dah lepas (hari ini sahaja): pilih qada atau lupa rekod */
+  if (T.bolehLupa) h += '<div><p class="lbl">APA YANG BERLAKU?</p><div style="display:flex;flex-direction:column;gap:8px">' +
+    [[0, 'Saya terlepas solat ni (qada)', 'Ganti solat yang terlepas', '+' + K.M.qada], [1, 'Saya dah solat, tapi lupa rekod', 'Ibu bapa sahkan dulu', '+' + K.M.fardu]].map(function (o) {
+      return '<button type="button" class="pil' + (!!T.lupa === !!o[0] ? ' on' : '') + '" data-lupa="' + o[0] + '"><span><b>' + o[1] + '</b><small>' + o[2] + '</small></span><b>' + o[3] + '</b></button>'; }).join('') + '</div></div>';
   h += '<div class="kad" style="display:flex;flex-direction:column;gap:8px">';
-  if (T.qada) h += '<div class="sb" style="font-size:14.5px"><b>Qada (ganti solat terlepas)</b><b>+' + K.M.qada + '</b></div>';
+  if (T.lupa) h += '<div class="sb" style="font-size:14.5px"><b>Solat fardu <span style="font-size:12px;color:var(--hijau2)">· selepas ibu bapa sahkan</span></b><b>+' + K.M.fardu + '</b></div>';
+  else if (T.qada) h += '<div class="sb" style="font-size:14.5px"><b>Qada (ganti solat terlepas)</b><b>+' + K.M.qada + '</b></div>';
   else {
     h += '<div class="sb" style="font-size:14.5px"><b>Solat fardu dalam waktu</b><b>+' + K.M.fardu + '</b></div>';
     if (T.awal) h += '<div class="sb" style="font-size:14.5px"><b>Awal waktu <span style="font-size:12px;color:var(--hijau2)">· dalam 30 min</span></b><b>+' + K.M.awal + '</b></div>';
+    if (T.lewat) h += '<div class="sb" style="font-size:14.5px;color:#8a2b12"><b>Lewat <span style="font-size:12px">· ' + (T.minit >= 60 ? Math.floor(T.minit / 60) + ' jam ' + (T.minit % 60) + ' min' : T.minit + ' min') + ' selepas masuk waktu</span></b><b>-' + T.lewat + '</b></div>';
     if (T.w === 'subuh') h += '<div class="sb" style="font-size:14.5px"><b>Bonus Subuh</b><b>+' + K.M.subuh + '</b></div>';
   }
   h += '</div>';
@@ -450,19 +457,25 @@ function lukisTanda() {
   h += '<div><p class="lbl">SOLAT SUNAT (PILIHAN)</p><div class="cips">' + sunat.map(function (s) {
     return '<button type="button" class="cip' + (T.s.indexOf(s[0]) >= 0 ? ' on' : '') + '" data-s="' + s[0] + '">' + s[1] + ' · +' + s[2] + '</button>';
   }).join('') + '</div></div>';
+  if (T.lupa) h += '<div class="nota">Mata (+' + jumlah + ') masuk selepas ibu atau ayah sahkan' + (dipautkan() ? ' di Famili Pintar.' : ' dalam mod ibu bapa.') + ' Jujur ya, Allah Maha Melihat.</div>';
   if (T.jm) h += '<div class="nota">Mata jemaah (+' + jmTambah + ') masuk selepas ibu atau ayah sahkan' + (dipautkan() ? ' di Famili Pintar.' : ' dalam mod ibu bapa.') + '</div>';
   h += '<div class="jumlahkad"><div class="sb"><span style="font-size:14px;color:#cfe5df;font-weight:700">Mata solat ini</span><span class="n">+' + (jumlah + jmTambah) + '</span></div><button type="button" class="btn emas" id="tSimpan">Alhamdulillah, dah solat</button></div>';
   $('lembar').innerHTML = h;
   $('tTutup').onclick = tutup;
+  $('lembar').querySelectorAll('[data-lupa]').forEach(function (b) { b.onclick = function () { T.lupa = b.dataset.lupa === '1'; lukisTanda(); }; });
   $('lembar').querySelectorAll('[data-jm]').forEach(function (b) { b.onclick = function () { T.jm = b.dataset.jm; lukisTanda(); }; });
   $('lembar').querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { var i = T.s.indexOf(b.dataset.s); if (i >= 0) T.s.splice(i, 1); else T.s.push(b.dataset.s); lukisTanda(); }; });
   $('tSimpan').onclick = simpanTanda;
 }
 function simpanTanda() {
   var d = S.hari[T.t] = S.hari[T.t] || { w: {} }; d.w = d.w || {};
-  var e = { t: Date.now() }; if (T.qada) e.qada = 1; if (T.awal && !T.qada) e.awal = 1; if (T.jm && !T.qada) e.jm = T.jm; if (T.s.length) e.s = T.s.slice();
+  var e = { t: Date.now() };
+  if (T.lupa) e.lupa = 1;
+  else { if (T.qada) e.qada = 1; if (T.awal && !T.qada) e.awal = 1; if (T.lewat && !T.qada) e.lewat = T.lewat; if (T.jm && !T.qada) e.jm = T.jm; }
+  if (T.s.length) e.s = T.s.slice();
   d.w[T.w] = e; save(); syncHari(T.t); tutup();
-  var m = K.mataWaktu(T.t, T.w, e, null); toast('Alhamdulillah! +' + m + ' mata' + (e.jm ? ' (+jemaah bila disahkan)' : ''));
+  if (e.lupa) toast('Direkod. Mata masuk selepas ibu bapa sahkan.');
+  else { var m = K.mataWaktu(T.t, T.w, e, null); toast('Alhamdulillah! +' + m + ' mata' + (e.jm ? ' (+jemaah bila disahkan)' : '')); }
   render();
 }
 function tutup() { $('lapis').classList.add('hidden'); $('lembar').innerHTML = ''; lihatRahsiaIb = false; }
@@ -519,7 +532,7 @@ function renderRekod() {
   var now = kini(), t = K.S(now), k = kiraSemua(), sel = [];
   for (var i = 13; i >= 0; i--) {
     var d = K.tambah(t, -i), hr = S.hari[d], n = hr && hr.w ? Object.keys(hr.w).length : 0;
-    var cls = hr && hr.cuti ? 'c' : K.penuh(hr) ? 'p' : n ? 's' : '';
+    var cls = hr && hr.cuti ? 'c' : K.penuh(hr, d, sahPeta()) ? 'p' : n ? 's' : '';
     sel.push('<div class="' + cls + '" title="' + labelTarikh(d) + '">' + K.P(d).getDate() + '<br>' + (hr && hr.cuti ? 'C' : n + '/5') + '</div>');
   }
   $('rGrid').innerHTML = sel.join('');
@@ -669,7 +682,7 @@ var lihatRahsiaIb = false;   // hadiah rahsia disembunyikan secara lalai
 function panelIb() {
   var x = S.ibL, k = kiraSemua(), m = K.menunggu(S.hari, x.sah || {}), hs = statusHajat();
   var h = '<div class="sb"><div class="h" style="font-size:21px">Mod ibu bapa</div><button type="button" class="ikon" id="ibTutup" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5b4f" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
-  h += '<div class="kad"><p class="lbl">SAHKAN SOLAT BERJEMAAH</p>' + (m.length ? m.slice(0, 8).map(function (r) { return '<div class="sb" style="padding:6px 0"><span style="font-size:14px"><b>' + K.NAMA[r.w] + '</b> ' + labelTarikh(r.t).replace(/ \d{4}$/, '') + ' · ' + (r.jm === 'masjid' ? 'di masjid' : 'dengan ibu/ayah') + '</span><span class="row" style="gap:6px"><button type="button" class="cip on" data-sah="' + r.t + '_' + r.w + '" data-v="1">Sah</button><button type="button" class="cip" data-sah="' + r.t + '_' + r.w + '" data-v="0">Tidak</button></span></div>'; }).join('') : '<div class="kecil">Tiada yang menunggu.</div>') + '</div>';
+  h += '<div class="kad"><p class="lbl">SAHKAN SOLAT (JEMAAH &amp; LUPA REKOD)</p>' + (m.length ? m.slice(0, 8).map(function (r) { return '<div class="sb" style="padding:6px 0"><span style="font-size:14px"><b>' + K.NAMA[r.w] + '</b> ' + labelTarikh(r.t).replace(/ \d{4}$/, '') + ' · ' + (r.lupa ? 'lupa rekod (+10)' : r.jm === 'masjid' ? 'di masjid' : 'dengan ibu/ayah') + '</span><span class="row" style="gap:6px"><button type="button" class="cip on" data-sah="' + r.t + '_' + r.w + '" data-v="1">Sah</button><button type="button" class="cip" data-sah="' + r.t + '_' + r.w + '" data-v="0">Tidak</button></span></div>'; }).join('') : '<div class="kecil">Tiada yang menunggu.</div>') + '</div>';
   h += '<div class="kad" style="display:flex;flex-direction:column;gap:8px"><p class="lbl" style="margin:0">HAJAT ANAK</p>';
   if (!S.hajat) h += '<div class="kecil">Anak belum tulis hajat.</div>';
   else {
@@ -750,6 +763,6 @@ else { if (S.zon === 'auto') mintaLokasi(); tunjuk('sUtama'); }
 if (S.uid) dengarIB();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
-<script src="cara-guna.js?v=5" defer></script>
+<script src="cara-guna.js?v=6" defer></script>
 </body>
 </html>
