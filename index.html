@@ -1,265 +1,672 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ms">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>myCHECKLIST</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
-            -webkit-tap-highlight-color: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        
-        .text-mobile-sm { font-size: 0.95rem; }
-        .text-mobile-xs { font-size: 0.85rem; }
-
-        .checkbox-custom:checked + label .check-box { background-color: #10b981; border-color: #10b981; }
-        .checkbox-custom:checked + label .check-icon { display: block; }
-        .checkbox-custom:checked + label .text-content { text-decoration: line-through; opacity: 0.5; }
-        
-        @keyframes pulse-red {
-            0%, 100% { background-color: rgba(239, 68, 68, 0.1); }
-            50% { background-color: rgba(239, 68, 68, 0.2); }
-        }
-        .urgent-bg { animation: pulse-red 2s infinite; }
-        
-        /* Bonus badge animation */
-        .bonus-badge {
-            background: linear-gradient(45deg, #f59e0b, #fbbf24);
-            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JomSolat: bina masjid dengan solat</title>
+<meta name="description" content="App solat untuk anak: setiap solat menambah bata masjid, kumpul mata untuk hadiah. Ibu bapa pantau melalui Famili Pintar.">
+<meta name="theme-color" content="#0f5b4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="JomSolat: bina masjid dengan solat">
+<meta property="og:description" content="Setiap solat menambah bata masjid. Siapkan masjid, buka hadiah misteri daripada ibu bapa.">
+<meta property="og:image" content="https://jomsolat.familipintar.com/og-image.jpg">
+<meta property="og:url" content="https://jomsolat.familipintar.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap">
+<style>
+:root{--hijau:#0f5b4f;--hijau2:#1d8a77;--emas:#f5c451;--bata:#e0a43b;--latar:#fbf6ea;--kad:#fff;--garis:#eadfc6;--teks:#1f2a28;--lembut:#5d6b67;--krim:#efe6d2;--hijaumuda:#dff0eb;--kuning:#fbe9c6;--perang:#6b3f0a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--latar);color:var(--teks);font-family:Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--hijau)}
+.wrap{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 14px 0}
+.h{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.1}
+.kecil{font-size:12.5px;color:var(--lembut)}
+.lbl{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--lembut);margin:0 0 8px}
+.kad{background:var(--kad);border-radius:18px;padding:12px 14px;box-shadow:0 1px 0 var(--garis)}
+.row{display:flex;align-items:center;gap:10px}
+.sb{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{height:50px;border-radius:25px;border:0;background:var(--hijau);color:#fff;font-weight:800;font-size:15.5px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:100%}
+.btn.emas{background:var(--emas);color:var(--teks)}
+.btn.garis{background:#fff;color:var(--teks);border:2px solid var(--garis)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ikon{width:44px;height:44px;border-radius:12px;border:0;background:var(--krim);display:flex;align-items:center;justify-content:center;flex:none}
+.bar{height:10px;border-radius:5px;background:var(--krim);overflow:hidden}.bar>i{display:block;height:100%;background:var(--bata);border-radius:5px;transition:width .6s}
+.bar.h>i{background:var(--hijau2)}
+.hidden{display:none!important}
+input[type=text],input[type=number],input[type=password],select{width:100%;height:50px;border-radius:14px;border:2px solid var(--garis);padding:0 14px;font-size:16px;font-weight:700;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--hijau)}
+:focus-visible{outline:3px solid var(--emas);outline-offset:2px}
+/* skrin */
+.skrin{display:flex;flex-direction:column;gap:12px;flex:1;padding-bottom:84px}
+.atas{display:flex;align-items:center;justify-content:space-between}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--hijau);color:var(--emas);font:800 12px/1 'Baloo 2',sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;flex:none}
+.wkad{background:var(--hijau);color:#fff;border-radius:20px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wkad .lbl{color:var(--emas);margin:0}
+.wkad small{color:#cfe5df;font-size:12.5px}
+.wkad .btn{width:auto;height:48px;flex:none}
+.masjid svg{display:block;width:100%;height:auto;max-height:24dvh}
+.w5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.w5 button{border:0;border-radius:14px;padding:9px 2px;text-align:center;font-weight:800;font-size:12px;line-height:1.25;background:var(--krim);color:#6f6a5c}
+.w5 button small{display:block;font-size:11.5px;font-weight:700}
+.w5 .ok{background:var(--hijaumuda);color:var(--hijau)}
+.w5 .kini{background:var(--emas);color:var(--teks)}
+.w5 .lepas{background:#fde4dc;color:#8a2b12}
+.w5 .cuti{background:#efe3f6;color:#6a3d83}
+nav.bawah{position:fixed;left:0;right:0;bottom:0;background:var(--latar);border-top:1px solid var(--garis);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.bawah div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav.bawah button{height:60px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;color:var(--lembut)}
+nav.bawah button.on{color:var(--hijau);font-weight:800}
+/* lembaran */
+.lapis{position:fixed;inset:0;background:rgba(15,30,28,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.lembar{background:var(--latar);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.pil{width:100%;min-height:56px;border-radius:16px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:2px solid var(--garis);text-align:left}
+.pil.on{background:var(--hijaumuda);border-color:var(--hijau)}
+.pil b{font-size:15px}.pil span small{display:block;font-size:12px;color:var(--lembut);font-weight:600}
+.cip{height:44px;padding:0 14px;border-radius:22px;font-size:13.5px;font-weight:800;background:#fff;border:2px solid var(--garis)}
+.cip.on{background:var(--hijau);color:#fff;border-color:var(--hijau)}
+.cips{display:flex;flex-wrap:wrap;gap:8px}
+.jumlahkad{background:var(--hijau);color:#fff;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.jumlahkad .n{font:800 34px/1 'Baloo 2',sans-serif;color:var(--emas)}
+.nota{background:var(--kuning);color:var(--perang);border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:700}
+.langkah{display:flex;gap:12px;padding-bottom:12px}
+.langkah i{width:30px;height:30px;border-radius:15px;flex:none;display:flex;align-items:center;justify-content:center;font:800 13px Nunito;font-style:normal;background:var(--krim);color:#6f6a5c}
+.langkah i.ok{background:var(--hijau2);color:#fff}.langkah i.kini{background:var(--emas);color:var(--teks)}
+.rekamasjid{display:flex;flex-direction:column;gap:10px}
+.rekamasjid .pil svg{width:110px;height:64px;flex:none}
+.grid14{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.grid14 div{border-radius:10px;padding:6px 0;text-align:center;font-size:11.5px;font-weight:800;background:var(--krim);color:#6f6a5c}
+.grid14 .p{background:var(--hijau);color:#fff}.grid14 .s{background:var(--hijaumuda);color:var(--hijau)}.grid14 .c{background:#efe3f6;color:#6a3d83}
+#qr{background:#fff;padding:10px;border-radius:12px;border:2px solid var(--garis);width:max-content;margin:0 auto}
+#qr img,#qr canvas{display:block;width:200px;height:200px}
+.kod{font:800 34px/1 'Baloo 2',sans-serif;letter-spacing:.12em;color:var(--hijau);text-align:center}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--teks);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:40;max-width:90vw;text-align:center}
+.siap{background:var(--hijau);color:#fff}
+.hadiah{background:#fff;color:var(--teks);border-radius:22px;padding:18px;text-align:center}
+@media (max-height:700px){.masjid svg{max-height:20dvh}.wkad{padding:10px 14px}}
+</style>
 </head>
-<body class="bg-slate-50 min-h-screen py-6 px-4 flex flex-col items-center">
+<body>
+<div class="wrap" id="wrap">
 
-    <div class="w-full max-w-md md:max-w-xl">
-        <!-- Legend Kategori Umur -->
-        <div class="mb-4 text-center">
-            <span class="text-[12px] font-black uppercase tracking-widest text-slate-500">Pilih Kategori Umur</span>
-        </div>
-        
-        <!-- Selector Umur -->
-        <div class="mb-8 flex bg-white p-2 rounded-2xl shadow-md border border-slate-200">
-            <button onclick="setAgeGroup('20-30')" id="btn-20-30" class="flex-1 py-4 rounded-xl font-extrabold text-sm transition-all age-btn bg-blue-600 text-white shadow-lg">20-30</button>
-            <button onclick="setAgeGroup('30-40')" id="btn-30-40" class="flex-1 py-4 rounded-xl font-extrabold text-sm transition-all age-btn text-slate-400">30-40</button>
-            <button onclick="setAgeGroup('40-50')" id="btn-40-50" class="flex-1 py-4 rounded-xl font-extrabold text-sm transition-all age-btn text-slate-400">40-50</button>
-        </div>
+<!-- ===== MULA (pertama kali) ===== -->
+<section id="sMula" class="skrin hidden" style="padding-bottom:20px">
+  <div>
+    <div class="lbl" style="color:var(--hijau2);margin:6px 0 2px">SELAMAT DATANG KE JOMSOLAT</div>
+    <h1 class="h" style="font-size:27px;margin:0">Bina masjid kau dengan solat</h1>
+    <p class="kecil" style="font-size:14px;margin:6px 0 0">Setiap solat menambah bata. Bila masjid siap, hadiah misteri daripada ibu bapa terbuka.</p>
+  </div>
+  <div class="kad" style="display:flex;flex-direction:column;gap:10px">
+    <label for="mNama" class="lbl" style="margin:0">NAMA KAU</label>
+    <input id="mNama" type="text" maxlength="20" autocomplete="off" placeholder="Contoh: Aisyah">
+    <div class="lbl" style="margin:4px 0 0">AKU</div>
+    <div class="cips" id="mJantina"><button type="button" class="cip" data-j="L">Lelaki</button><button type="button" class="cip" data-j="P">Perempuan</button></div>
+  </div>
+  <div>
+    <div class="lbl">PILIH MASJID YANG KAU NAK BINA</div>
+    <div class="rekamasjid" id="mReka"></div>
+  </div>
+  <div class="kecil" style="display:flex;gap:8px;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Andalusia, Uthmaniyah dan Nusantara terbuka selepas masjid pertama siap.</div>
+  <button class="btn" id="mMula" type="button" disabled>Mula bina</button>
+</section>
 
-        <div class="bg-white rounded-[2.5rem] shadow-xl border border-slate-100 overflow-hidden">
-            <!-- Header -->
-            <div class="bg-slate-900 p-8 text-white relative">
-                <div class="flex justify-between items-start mb-1">
-                    <h1 class="text-2xl font-black tracking-tighter italic text-blue-400">myCHECKLIST</h1>
-                    <div id="bonusIndicator" class="hidden bonus-badge text-[9px] font-black px-2 py-1 rounded-full text-slate-900 animate-bounce uppercase">Legacy Bonus Active</div>
-                </div>
-                <p id="ageGroupLabel" class="text-white text-[11px] font-black uppercase tracking-[0.3em] mb-8 opacity-80"></p>
-                
-                <div class="flex items-center justify-between gap-4">
-                    <div class="flex-shrink-0">
-                        <span class="text-[11px] font-black uppercase tracking-widest opacity-40 block mb-1">Finance Health</span>
-                        <span id="percentageText" class="text-5xl font-black tabular-nums tracking-tighter">0%</span>
-                    </div>
-                    <div class="flex-grow">
-                        <div class="h-3 bg-white/10 rounded-full mb-3 overflow-hidden">
-                            <div id="progressBar" class="h-full bg-blue-500 transition-all duration-700 ease-out" style="width: 0%"></div>
-                        </div>
-                        <span id="statusBadge" class="text-[11px] font-black py-1.5 px-4 rounded-full border uppercase tracking-widest">Kritikal</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Content Area -->
-            <div id="checklistContent" class="p-6 space-y-10">
-                <!-- Sections Injected Here -->
-            </div>
-
-            <!-- Real-time Results Summary -->
-            <div id="summaryArea" class="px-6 pb-10">
-                <div id="warningBox" class="urgent-bg border-2 border-red-200 rounded-[2rem] p-6 hidden">
-                    <div class="flex items-start">
-                        <div class="p-2 bg-red-100 rounded-lg text-red-600 mr-4">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-                        </div>
-                        <div>
-                            <h4 class="text-red-700 font-black text-mobile-sm uppercase tracking-tight">Tindakan Segera (A.S.A.P)</h4>
-                            <p class="text-red-600 text-mobile-xs mt-1 font-bold leading-relaxed">
-                                Sila penuhi kriteria teras (Skor 100%) untuk status selamat:
-                            </p>
-                            <div id="missingItems" class="mt-4 flex flex-wrap gap-2"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="successBox" class="bg-emerald-50 border-2 border-emerald-200 rounded-[2rem] p-6 hidden">
-                    <div class="flex items-center text-emerald-700">
-                        <div class="p-2 bg-emerald-100 rounded-lg mr-4">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                        </div>
-                        <div>
-                            <h4 class="font-black text-mobile-sm uppercase">Tahniah! Skor Selamat</h4>
-                            <p id="successDesc" class="text-mobile-xs font-bold opacity-80 uppercase">Teras kewangan anda kini kukuh.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Footer -->
-            <div class="p-6 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
-                <p class="text-[11px] text-slate-400 font-black uppercase" id="currentDate"></p>
-                <p class="text-[11px] text-slate-900 font-black uppercase italic tracking-tighter">DISCLAIMER: Anggaran sahaja untuk rujukan dan panduan. Bukan nasihat kewangan dan hasil sebenar mungkin berbeza.</p>
-            </div>
-        </div>
-        
-        <div class="mt-8 mb-10 text-center">
-            <p class="text-slate-400 text-[11px] font-bold uppercase tracking-[0.2em] px-4 leading-relaxed">Ingin membangunkan kalkulator interaktif seperti ini mengikut keperluan anda? Hubungi web developer untuk perbincangan lanjut.</p>
-        </div>
+<!-- ===== UTAMA ===== -->
+<section id="sUtama" class="skrin hidden">
+  <div class="atas">
+    <div class="row">
+      <div class="logo" aria-hidden="true">jom<br>solat</div>
+      <div><div class="h" style="font-size:19px" id="uSalam">Assalamualaikum</div><div class="kecil" id="uTarikh"></div></div>
     </div>
+    <button class="ikon" type="button" id="uPaut" aria-label="Pautan ibu bapa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f5b4f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4 0 4 1.5 4.5 4"/></svg></button>
+  </div>
+  <div class="wkad">
+    <div><p class="lbl" id="uWlbl">SEKARANG WAKTU</p><div class="h" style="font-size:30px" id="uWnama">-</div><small id="uWnota"></small></div>
+    <button class="btn emas" type="button" id="uTanda">Tanda</button>
+  </div>
+  <div class="kad masjid" id="uMasjid">
+    <div class="sb"><div class="h" style="font-size:17px;font-weight:700">Masjid Misteriku</div><span id="uMlabel" style="font-size:12px;font-weight:800;color:#9a5b12;background:var(--kuning);padding:4px 10px;border-radius:10px">Hadiah rahsia</span></div>
+    <div id="uMsvg"></div>
+    <div class="bar"><i id="uMbar" style="width:0"></i></div>
+    <div class="sb kecil" style="margin-top:6px"><span><b style="color:var(--teks)" id="uMbata">0/100 bata</b> · <span id="uMmata"></span></span><span id="uManggar"></span></div>
+  </div>
+  <button type="button" class="kad" id="uHajat" style="border:0;text-align:left;width:100%">
+    <div class="sb"><div class="h" style="font-size:16px;font-weight:700" id="uHtajuk">Hadiah cuti sekolah</div><b style="font-size:12.5px;color:var(--hijau)" id="uHangka"></b></div>
+    <div class="bar h" style="margin-top:6px"><i id="uHbar" style="width:0"></i></div>
+    <div class="kecil" style="margin-top:6px" id="uHnota"></div>
+  </button>
+  <div class="w5" id="uW5"></div>
+</section>
 
-    <script>
-        const config = {
-            "20-30": {
-                label: "FASA PEMBINAAN: 20-30 TAHUN",
-                sections: [
-                    { isBonus: false, title: "Income & Savings", items: ["Gaji Minimum (Basic RM2.5k+)", "Tunai Kecemasan (3 bln Gaji)", "Simpanan KWSP RM26k (Umur 30)"] },
-                    { isBonus: false, title: "Protection & Assets", items: ["ASB/ Tabung Haji (Min RM10k)", "Emas Fizikal/ Digital (Min 10g)", "Insurans Perubatan (Medical Card)"] },
-                    { isBonus: true, title: "Legacy (Bonus Points)", items: ["Penyediaan Wasiat", "Hibah Takaful Asas", "Harta Sepencarian"] }
-                ]
-            },
-            "30-40": {
-                label: "FASA PENGUKUHAN: 30-40 TAHUN",
-                sections: [
-                    { isBonus: false, title: "Income & Savings", items: ["Gaji Minimum (Basic RM5k+)", "Tunai Kecemasan (6 bln Gaji)", "Simpanan KWSP RM74k (Umur 40)"] },
-                    { isBonus: false, title: "Protection & Assets", items: ["ASB/ Unit Trust (Min RM50k)", "Hartanah Kediaman (Rumah 1)", "Emas Fizikal (Min 50g)"] },
-                    { isBonus: true, title: "Legacy (Bonus Points)", items: ["Wasiat (Draft Terkini)", "Hibah Harta", "Harta Sepencarian"] }
-                ]
-            },
-            "40-50": {
-                label: "FASA MATANG: 40-50 TAHUN",
-                sections: [
-                    { isBonus: false, title: "Income & Savings", items: ["Gaji Minimum (Basic RM8k+)", "Passive Income", "Tunai Kecemasan (12 bln Gaji)", "Simpanan KWSP RM150k (Umur 50)"] },
-                    { isBonus: false, title: "Protection & Assets", items: ["ASB (Min RM150k)", "Emas Fizikal/ Digital (Min 100g)", "Unit Trust (MinRM150k)"] },
-                    { isBonus: true, title: "Legacy (Bonus Points)", items: ["Amanah (Cash Trust)", "Wasiat (Draft Terkini)", "Hibah Harta", "Harta Sepencarian"] }
-                ]
-            }
-        };
+<!-- ===== HAJAT ===== -->
+<section id="sHajat" class="skrin hidden">
+  <div class="h" style="font-size:22px">Hajat cuti sekolah</div>
+  <div class="kad">
+    <label for="hTeks" class="lbl">HADIAH YANG AKU NAK (1 SAHAJA)</label>
+    <input id="hTeks" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: Basikal warna biru">
+    <div class="kecil" style="margin-top:8px">Ibu atau ayah akan tetapkan berapa mata diperlukan.</div>
+    <button class="btn" type="button" id="hHantar" style="margin-top:10px">Hantar hajat</button>
+  </div>
+  <div class="kad" id="hStatus"></div>
+  <div class="jumlahkad hidden" id="hProg"></div>
+  <div class="nota" style="display:flex;gap:10px;align-items:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#9a5b12" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex:none"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M12 9v11M12 9c-1.5-3-5-3-5-.5S12 9 12 9s5 .5 5-1.5-3.5-2.5-5 1.5"/></svg><span><b>Masjid Misteri</b> ada hadiah rahsia daripada ibu bapa. Ia terbuka bila masjid siap, sebelum Raya.</span></div>
+</section>
 
-        let currentAgeGroup = "20-30";
+<!-- ===== REKOD ===== -->
+<section id="sRekod" class="skrin hidden">
+  <div class="h" style="font-size:22px">Rekod solat</div>
+  <div class="kad">
+    <div class="sb"><b>14 hari terakhir</b><span class="kecil" id="rStreak"></span></div>
+    <div class="grid14" id="rGrid" style="margin-top:10px"></div>
+    <div class="kecil" style="margin-top:8px">Hijau penuh = 5 waktu · hijau muda = sebahagian · ungu = cuti</div>
+  </div>
+  <div class="kad"><div class="sb"><b>Jumlah mata</b><b id="rJumlah" style="color:var(--hijau)"></b></div><div class="kecil" id="rPecah" style="margin-top:4px"></div></div>
+  <div><div class="lbl">GALERI MASJIDKU</div><div class="rekamasjid" id="rGaleri"></div></div>
+</section>
 
-        function setAgeGroup(group) {
-            currentAgeGroup = group;
-            document.querySelectorAll('.age-btn').forEach(btn => {
-                btn.className = "flex-1 py-4 rounded-xl font-extrabold text-sm transition-all age-btn text-slate-400";
-            });
-            const activeBtn = document.getElementById(`btn-${group}`);
-            activeBtn.className = "flex-1 py-4 rounded-xl font-extrabold text-sm transition-all age-btn bg-blue-600 text-white shadow-lg";
-            
-            document.getElementById('ageGroupLabel').innerText = config[group].label;
-            renderChecklist();
-            updateStatus();
-        }
+<!-- ===== TETAPAN ===== -->
+<section id="sTetapan" class="skrin hidden">
+  <div class="h" style="font-size:22px">Tetapan</div>
+  <div class="kad" style="display:flex;flex-direction:column;gap:8px">
+    <label for="tZon" class="lbl" style="margin:0">WAKTU SOLAT IKUT</label>
+    <select id="tZon"></select>
+    <div class="kecil" id="tWaktu"></div>
+  </div>
+  <div class="kad hidden" id="tCutiKad">
+    <div class="sb"><div><b>Cuti solat hari ini</b><div class="kecil">Streak tak putus. Mata tak dikira hari ini.</div></div><button type="button" class="cip" id="tCuti">Tidak</button></div>
+  </div>
+  <div class="kad" id="tPautKad"></div>
+  <div class="kad hidden" id="tIbKad">
+    <div class="sb"><div><b>Mod ibu bapa (satu peranti)</b><div class="kecil">Untuk ibu bapa yang tak guna Famili Pintar. Dilindungi PIN.</div></div></div>
+    <button type="button" class="btn garis" id="tIb" style="margin-top:10px">Buka mod ibu bapa</button>
+  </div>
+  <div class="kad"><div class="sb"><div><b>Nama</b><div class="kecil" id="tNama"></div></div><button type="button" class="cip" id="tTukarNama">Tukar</button></div></div>
+  <p class="kecil" style="text-align:center">JomSolat · percuma daripada <a href="https://familipintar.com/famili-lp.html?utm_source=jomsolat&utm_medium=app" target="_blank" rel="noopener">familipintar.com</a></p>
+</section>
 
-        function renderChecklist() {
-            const container = document.getElementById('checklistContent');
-            container.innerHTML = '';
-            
-            config[currentAgeGroup].sections.forEach((section, sIdx) => {
-                const sectionEl = document.createElement('div');
-                const titleColor = section.isBonus ? 'text-amber-500' : 'text-blue-600';
-                const borderColor = section.isBonus ? 'border-amber-500' : 'border-blue-600';
-                
-                sectionEl.innerHTML = `
-                    <h3 class="text-[12px] font-black uppercase tracking-[0.2em] ${titleColor} mb-5 border-l-4 ${borderColor} pl-3">
-                        ${section.title}
-                    </h3>
-                    <div class="space-y-4">
-                        ${section.items.map((item, iIdx) => `
-                            <div class="group relative">
-                                <input type="checkbox" id="cb-${sIdx}-${iIdx}" 
-                                       data-bonus="${section.isBonus}" 
-                                       class="checkbox-custom hidden" onchange="updateStatus()">
-                                <label for="cb-${sIdx}-${iIdx}" class="flex items-center p-6 rounded-3xl border-2 border-slate-100 bg-white hover:border-blue-200 transition-all cursor-pointer shadow-sm active:bg-slate-50">
-                                    <span class="text-content text-mobile-sm font-extrabold text-slate-700 flex-1 uppercase tracking-tight">${item}</span>
-                                    <div class="check-box w-7 h-7 rounded-xl border-2 border-slate-200 flex items-center justify-center transition-all bg-slate-50">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="check-icon hidden w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                    </div>
-                                </label>
-                            </div>
-                        `).join('')}
-                    </div>
-                `;
-                container.appendChild(sectionEl);
-            });
-        }
+</div>
 
-        function updateStatus() {
-            const coreCheckboxes = document.querySelectorAll('.checkbox-custom[data-bonus="false"]');
-            const bonusCheckboxes = document.querySelectorAll('.checkbox-custom[data-bonus="true"]');
-            
-            const coreChecked = document.querySelectorAll('.checkbox-custom[data-bonus="false"]:checked');
-            const bonusChecked = document.querySelectorAll('.checkbox-custom[data-bonus="true"]:checked');
-            
-            // Calculate Core Score (Max 100%)
-            const corePercentage = Math.round((coreChecked.length / coreCheckboxes.length) * 100);
-            
-            // Calculate Bonus (Each bonus item adds a fixed amount, e.g., 5% per item)
-            const bonusScore = bonusChecked.length * 5;
-            const totalScore = corePercentage + bonusScore;
-            
-            document.getElementById('percentageText').innerText = totalScore + "%";
-            document.getElementById('progressBar').style.width = Math.min(totalScore, 100) + "%";
-            
-            // Update UI Indicators
-            const bonusIndicator = document.getElementById('bonusIndicator');
-            if (bonusChecked.length > 0) bonusIndicator.classList.remove('hidden');
-            else bonusIndicator.classList.add('hidden');
+<nav class="bawah hidden" id="nav"><div>
+  <button type="button" data-s="sUtama" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11l8-6 8 6v9"/><path d="M10 20v-5h4v5"/></svg>Utama</button>
+  <button type="button" data-s="sHajat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M12 9v11M12 9c-1.5-3-5-3-5-.5S12 9 12 9s5 .5 5-1.5-3.5-2.5-5 1.5"/></svg>Hajat</button>
+  <button type="button" data-s="sRekod"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Rekod</button>
+  <button type="button" data-s="sTetapan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Tetapan</button>
+</div></nav>
 
-            const badge = document.getElementById('statusBadge');
-            if (corePercentage < 50) {
-                badge.innerText = "Kritikal";
-                badge.className = "text-[11px] font-black py-1.5 px-4 bg-red-500 text-white rounded-full uppercase tracking-widest";
-            } else if (corePercentage < 100) {
-                badge.innerText = "Waspada";
-                badge.className = "text-[11px] font-black py-1.5 px-4 bg-amber-500 text-white rounded-full uppercase tracking-widest";
-            } else {
-                badge.innerText = "Selamat";
-                badge.className = "text-[11px] font-black py-1.5 px-4 bg-emerald-500 text-white rounded-full uppercase tracking-widest";
-            }
+<div id="lapis" class="lapis hidden" role="dialog" aria-modal="true"><div class="lembar" id="lembar"></div></div>
 
-            const warningBox = document.getElementById('warningBox');
-            const successBox = document.getElementById('successBox');
-            const missingItems = document.getElementById('missingItems');
-            
-            if (corePercentage < 100) {
-                warningBox.classList.remove('hidden');
-                successBox.classList.add('hidden');
-                
-                missingItems.innerHTML = '';
-                coreCheckboxes.forEach(cb => {
-                    if (!cb.checked) {
-                        const labelText = cb.nextElementSibling.querySelector('.text-content').innerText;
-                        const tag = document.createElement('span');
-                        tag.className = "text-[10px] font-black bg-red-600 text-white px-3 py-1.5 rounded-lg tracking-tight uppercase mb-1 mr-1 shadow-sm";
-                        tag.innerText = labelText;
-                        missingItems.appendChild(tag);
-                    }
-                });
-            } else {
-                warningBox.classList.add('hidden');
-                successBox.classList.remove('hidden');
-                const desc = document.getElementById('successDesc');
-                desc.innerText = bonusChecked.length > 0 
-                    ? `Teras kewangan kukuh + Bonus Legacy ${bonusScore}% Aktif!` 
-                    : "Teras kewangan anda kini kukuh.";
-            }
-        }
+<script src="kira.js?v=1"></script>
+<script>
+/* ===================== DATA & UTILITI ===================== */
+var K = JSK, KEY = 'jomsolat_v1';
+var S = {};
+try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+S.hari = S.hari || {}; S.ibL = S.ibL || {}; S.galeri = S.galeri || [];
+var IB = null;            // dokumen ibu bapa daripada Firestore (bila dipautkan)
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
+var ZONES = [['kl', 'Kuala Lumpur / Selangor / Putrajaya', 3.139, 101.687], ['perlis', 'Perlis', 6.441, 100.198], ['kedah', 'Kedah', 6.121, 100.367], ['penang', 'Pulau Pinang', 5.414, 100.329], ['perak', 'Perak', 4.597, 101.090], ['ns', 'Negeri Sembilan', 2.726, 101.938], ['melaka', 'Melaka', 2.189, 102.251], ['johor', 'Johor', 1.492, 103.741], ['pahang', 'Pahang', 3.817, 103.326], ['terengganu', 'Terengganu', 5.330, 103.137], ['kelantan', 'Kelantan', 6.125, 102.238], ['sabah', 'Sabah', 5.980, 116.073], ['sarawak', 'Sarawak', 1.553, 110.359], ['labuan', 'Labuan', 5.280, 115.241]];
+var BLN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+var HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+var HAJAT_AKHIR = '2027-01-03';   // hari terakhir cuti sekolah (sekolah buka 4 Jan 2027)
 
-        document.getElementById('currentDate').innerText = "KEMASKINI: " + new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
-        setAgeGroup('20-30');
-    </script>
+/* Masa sekarang (boleh diuji dengan ?t=2026-12-13T16:52) */
+function kini() {
+  var m = (location.search + location.hash).match(/[?&#]t=(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/);
+  if (m) { var a = m[1].split('-'); return new Date(+a[0], a[1] - 1, +a[2], +m[2], +m[3], new Date().getSeconds()); }
+  return new Date();
+}
+function lokasi() {
+  if (S.zon === 'auto' && S.geo) return [S.geo.lat, S.geo.lon];
+  var z = ZONES.find(function (x) { return x[0] === S.zon; }) || ZONES[0]; return [z[2], z[3]];
+}
+function zonTerdekat(lat, lon) { var b = ZONES[0], bd = 1e9; ZONES.forEach(function (z) { var d = Math.pow(z[2] - lat, 2) + Math.pow((z[3] - lon) * Math.cos(lat * Math.PI / 180), 2); if (d < bd) { bd = d; b = z; } }); return b; }
+function labelTempat() { if (S.zon === 'auto' && S.geo) return 'Lokasi kau (' + zonTerdekat(S.geo.lat, S.geo.lon)[1].split(' /')[0] + ')'; return ((ZONES.find(function (x) { return x[0] === S.zon; }) || ZONES[0])[1]).split(' /')[0]; }
+function W(t) { var l = lokasi(); return K.waktuSolat(t, l[0], l[1]); }
+function jam(m) { m = Math.round(m); var h = Math.floor(m / 60) % 24, mi = m % 60; return (h % 12 || 12) + ':' + String(mi).padStart(2, '0') + (h < 12 ? ' pg' : h < 20 ? ' ptg' : ' mlm'); }
+function minitKini(d) { return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; }
+function hijri(t) {
+  var b = K.P('2026-12-11'), d = K.P(t), n = Math.round((d - b) / 864e5);
+  if (n < 0) return '';
+  var B = [['Rejab', 30], ['Syaaban', 30], ['Ramadhan', 30], ['Syawal', 29]];
+  for (var i = 0; i < B.length; i++) { if (n < B[i][1]) return (n + 1) + ' ' + B[i][0] + (i < 3 ? ' 1448H' : ' 1448H'); n -= B[i][1]; }
+  return '';
+}
+function labelTarikh(t) { var d = K.P(t); return d.getDate() + ' ' + BLN[d.getMonth()] + ' ' + d.getFullYear(); }
+
+/* Waktu semasa: {w, t (tarikh rekod), mula, akhir (minit relatif hari ini)} */
+function waktuSemasa(now) {
+  var t = K.S(now), m = minitKini(now), w = W(t);
+  if (m < w.subuh) { var sm = K.tambah(t, -1), wy = W(sm); return { w: 'isyak', t: sm, mula: wy.isyak - 1440, akhir: w.subuh, w0: w }; }
+  if (m < w.syuruk) return { w: 'subuh', t: t, mula: w.subuh, akhir: w.syuruk, w0: w };
+  if (m < w.zohor) return { w: null, t: t, mula: w.syuruk, akhir: w.zohor, w0: w };
+  if (m < w.asar) return { w: 'zohor', t: t, mula: w.zohor, akhir: w.asar, w0: w };
+  if (m < w.maghrib) return { w: 'asar', t: t, mula: w.asar, akhir: w.maghrib, w0: w };
+  if (m < w.isyak) return { w: 'maghrib', t: t, mula: w.maghrib, akhir: w.isyak, w0: w };
+  var esok = W(K.tambah(t, 1));
+  return { w: 'isyak', t: t, mula: w.isyak, akhir: esok.subuh + 1440, w0: w };
+}
+
+/* ===================== IBU BAPA (Firestore atau tempatan) ===================== */
+function ib() { return IB || S.ibL || {}; }
+function dipautkan() { return !!IB; }
+function sahPeta() { return ib().sah || {}; }
+function mulaMasjid() { return ib().masjid_mula || S.mula || K.S(kini()); }
+function sasaranMasjid() { return +ib().masjid_mata || 4000; }
+
+function kiraSemua() {
+  var hari = K.S(kini()), h = K.harian(S.hari, sahPeta(), hari);
+  var masjid = K.jumlah(h, mulaMasjid(), K.RAYA), x = ib(), hajat = 0;
+  if (S.hajat && x.hajat_untuk === S.hajat.t && x.hajat_status === 'lulus') hajat = K.jumlah(h, x.hajat_lulus || S.hajat.d, null);
+  return { h: h, masjid: masjid, hajat: hajat, streak: h.streak, semua: K.jumlah(h) };
+}
+
+/* ===================== MASJID SVG ===================== */
+var REKA = {
+  kubah: { nama: 'Masjid Kubah', nota: 'Kubah bulat, dua menara', atas: 20,
+    bentuk: '<rect x="66" y="98" width="168" height="72"/><path d="M92 98 Q92 44 150 38 Q208 44 208 98 Z"/><rect x="36" y="52" width="20" height="118"/><path d="M33 52 L46 26 L59 52 Z"/><rect x="244" y="52" width="20" height="118"/><path d="M241 52 L254 26 L267 52 Z"/><rect x="147" y="20" width="6" height="20"/>',
+    pintu: '<path d="M138 170 V146 Q150 132 162 146 V170 Z"/>' },
+  melayu: { nama: 'Masjid Melayu', nota: 'Bumbung bertingkat, kayu', atas: 24,
+    bentuk: '<path d="M36 108 L150 58 L264 108 Z"/><path d="M80 66 L150 24 L220 66 Z"/><rect x="104" y="58" width="92" height="12"/><rect x="62" y="108" width="176" height="62"/>',
+    pintu: '<rect x="138" y="140" width="24" height="30"/>' },
+  moden: { nama: 'Masjid Moden', nota: 'Putih, garis lurus, satu menara', atas: 22,
+    bentuk: '<rect x="48" y="96" width="186" height="74"/><path d="M64 96 Q141 62 218 96 Z"/><rect x="242" y="22" width="18" height="148"/><rect x="238" y="40" width="26" height="6"/>',
+    pintu: '<rect x="130" y="142" width="22" height="28"/>' }
+};
+var KUNCI_REKA = ['Andalusia', 'Uthmaniyah', 'Nusantara'];
+var svgN = 0;
+function masjidSVG(reka, frac, opt) {
+  opt = opt || {}; var r = REKA[reka] || REKA.kubah, id = 'm' + (++svgN);
+  frac = Math.max(0, Math.min(1, frac || 0));
+  var y = 170 - frac * (170 - r.atas), h = 170 - y;
+  return '<svg viewBox="0 0 300 175" role="img" aria-label="' + esc(r.nama) + ', ' + Math.floor(frac * 100) + ' daripada 100 bata siap">' +
+    '<defs><pattern id="b' + id + '" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="#e0a43b"/><path d="M0 9.5h20M10 0v5M0 5h20M5 5v5M15 5v5" stroke="#b97d22" stroke-width="1"/></pattern>' +
+    '<clipPath id="c' + id + '">' + r.bentuk + '</clipPath></defs>' +
+    '<g fill="#f3ecdc" stroke="#cbbf9f" stroke-width="1.5" stroke-dasharray="4 3">' + r.bentuk + '</g>' +
+    '<rect x="0" y="' + y.toFixed(1) + '" width="300" height="' + h.toFixed(1) + '" fill="url(#b' + id + ')" clip-path="url(#c' + id + ')"/>' +
+    (frac >= 1 ? '<g fill="none" stroke="#b97d22" stroke-width="1.5">' + r.bentuk + '</g>' : '') +
+    '<g fill="' + (frac >= 1 ? '#0a3f37' : '#0f5b4f') + '">' + r.pintu + '</g>' +
+    '<line x1="10" y1="170.5" x2="290" y2="170.5" stroke="#cbbf9f" stroke-width="1.5"/>' +
+    (opt.hadiah ? '<g transform="translate(134 66)"><rect width="32" height="26" rx="5" fill="#fff" stroke="#9a5b12" stroke-width="1.5"/><text x="16" y="19" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#9a5b12">?</text></g>' : '') +
+    '</svg>';
+}
+
+/* ===================== NAVIGASI ===================== */
+var skrinKini = 'sUtama';
+function tunjuk(s) {
+  skrinKini = s;
+  ['sMula', 'sUtama', 'sHajat', 'sRekod', 'sTetapan'].forEach(function (x) { $(x).classList.toggle('hidden', x !== s); });
+  $('nav').classList.toggle('hidden', s === 'sMula');
+  document.querySelectorAll('nav.bawah button').forEach(function (b) { b.classList.toggle('on', b.dataset.s === s); });
+  render(); window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav.bawah button').forEach(function (b) { b.onclick = function () { tunjuk(b.dataset.s); }; });
+
+/* ===================== MULA ===================== */
+function renderMula() {
+  $('mReka').innerHTML = Object.keys(REKA).map(function (k) {
+    var r = REKA[k];
+    return '<button type="button" class="pil' + (S.reka === k ? ' on' : '') + '" data-r="' + k + '">' + masjidSVG(k, 1) + '<span style="flex:1"><b class="h" style="font-size:17px;font-weight:700">' + r.nama + '</b><small>' + r.nota + '</small></span></button>';
+  }).join('');
+  $('mReka').querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.reka = b.dataset.r; renderMula(); semakMula(); }; });
+  $('mJantina').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', S.jantina === b.dataset.j); b.onclick = function () { S.jantina = b.dataset.j; renderMula(); semakMula(); }; });
+}
+function semakMula() { $('mMula').disabled = !($('mNama').value.trim() && S.jantina && S.reka); $('mMula').textContent = S.reka ? 'Mula bina ' + REKA[S.reka].nama : 'Mula bina'; }
+$('mNama').oninput = semakMula;
+$('mMula').onclick = function () {
+  S.nama = $('mNama').value.trim().slice(0, 20); S.mula = K.S(kini()); save();
+  if (!S.zon) { S.zon = 'kl'; mintaLokasi(); }
+  tunjuk('sUtama'); syncProfil();
+};
+
+/* ===================== UTAMA ===================== */
+function statusWaktu(t, w, now) {
+  var d = S.hari[t], e = d && d.w && d.w[w];
+  if (d && d.cuti) return 'cuti';
+  if (e) return e.qada ? 'qada' : 'ok';
+  var ws = waktuSemasa(now);
+  if (ws.w === w && ws.t === t) return 'kini';
+  var m = minitKini(now), wt = W(t), today = K.S(now);
+  if (t < today) return 'lepas';
+  return m >= wt[w] ? 'lepas' : 'nanti';
+}
+function renderUtama() {
+  var now = kini(), t = K.S(now), ws = waktuSemasa(now), x = ib(), k = kiraSemua();
+  $('uSalam').textContent = 'Assalamualaikum, ' + (S.nama || '');
+  var hj = hijri(t); $('uTarikh').textContent = HARI[now.getDay()] + ', ' + now.getDate() + ' ' + BLN[now.getMonth()] + (hj ? ' · ' + hj : '');
+  // kad waktu
+  var sudah = ws.w && S.hari[ws.t] && S.hari[ws.t].w && S.hari[ws.t].w[ws.w];
+  var cuti = S.hari[ws.t] && S.hari[ws.t].cuti;
+  var baki = Math.max(0, ws.akhir - minitKini(now)), bj = Math.floor(baki / 60), bm = Math.floor(baki % 60);
+  if (!ws.w) {
+    $('uWlbl').textContent = 'WAKTU SETERUSNYA'; $('uWnama').textContent = 'Zohor';
+    $('uWnota').textContent = 'Masuk ' + jam(ws.akhir) + ' · waktu Dhuha sekarang'; $('uTanda').classList.add('hidden');
+  } else {
+    $('uWlbl').textContent = sudah ? 'ALHAMDULILLAH' : 'SEKARANG WAKTU'; $('uWnama').textContent = K.NAMA[ws.w];
+    $('uWnota').textContent = sudah ? 'Dah ditanda · +' + K.mataWaktu(ws.t, ws.w, sudah, sahPeta()) + ' mata' : cuti ? 'Hari cuti solat' : 'Habis ' + jam(ws.akhir % 1440) + ' · lagi ' + (bj ? bj + ' j ' : '') + bm + ' min';
+    $('uTanda').classList.toggle('hidden', !!sudah || !!cuti); $('uTanda').textContent = 'Tanda ' + K.NAMA[ws.w];
+  }
+  // masjid
+  var sas = sasaranMasjid(), frac = Math.min(1, k.masjid / sas), bata = Math.floor(frac * 100);
+  $('uMsvg').innerHTML = masjidSVG(S.reka, frac, { hadiah: frac < 1 });
+  $('uMbar').style.width = bata + '%';
+  $('uMbata').textContent = bata + '/100 bata';
+  $('uMmata').textContent = k.masjid.toLocaleString('en') + '/' + sas.toLocaleString('en') + ' mata';
+  $('uManggar').textContent = frac >= 1 ? 'Siap!' : anggaran(sas - k.masjid, k, K.RAYA);
+  $('uMlabel').textContent = x.didedah ? 'Hadiah dibuka' : frac >= 1 ? 'Siap! Buka hadiah' : 'Hadiah rahsia';
+  // hajat
+  var hs = statusHajat();
+  if (!S.hajat) { $('uHtajuk').textContent = 'Hadiah cuti sekolah'; $('uHangka').textContent = ''; $('uHbar').style.width = '0'; $('uHnota').textContent = 'Tulis 1 hadiah yang kau nak. Ketik di sini.'; }
+  else {
+    $('uHtajuk').textContent = 'Hadiah cuti: ' + S.hajat.teks;
+    if (hs === 'lulus' || hs === 'tuntut' || hs === 'diberi') {
+      var sasH = +x.hajat_mata || 1, p = Math.min(1, k.hajat / sasH);
+      $('uHangka').textContent = Math.min(k.hajat, sasH).toLocaleString('en') + ' / ' + sasH.toLocaleString('en');
+      $('uHbar').style.width = Math.round(p * 100) + '%';
+      $('uHnota').textContent = hs === 'diberi' ? 'Alhamdulillah, hadiah dah diterima!' : p >= 1 ? 'Cukup! Ketik untuk tuntut hadiah.' : (sasH - k.hajat).toLocaleString('en') + ' mata lagi · ' + anggaran(sasH - k.hajat, k, HAJAT_AKHIR);
+    } else { $('uHangka').textContent = ''; $('uHbar').style.width = '0'; $('uHnota').textContent = hs === 'tolak' ? 'Ibu bapa minta tukar hajat. Ketik untuk lihat.' : 'Menunggu ibu atau ayah tetapkan mata.'; }
+  }
+  // 5 waktu
+  $('uW5').innerHTML = K.WAKTU.map(function (w) {
+    var st = statusWaktu(t, w, now), e = S.hari[t] && S.hari[t].w && S.hari[t].w[w], wt = W(t);
+    var lbl = st === 'ok' || st === 'qada' ? '✓ +' + K.mataWaktu(t, w, e, sahPeta()) : st === 'kini' ? 'Sekarang' : st === 'lepas' ? 'Qada' : st === 'cuti' ? 'Cuti' : jam(wt[w]).replace(/ (pg|ptg|mlm)/, '');
+    var cls = st === 'ok' || st === 'qada' ? 'ok' : st === 'kini' ? 'kini' : st === 'lepas' ? 'lepas' : st === 'cuti' ? 'cuti' : '';
+    return '<button type="button" class="' + cls + '" data-w="' + w + '" aria-label="' + K.NAMA[w] + ' ' + lbl + '">' + K.NAMA[w] + '<small>' + lbl + '</small></button>';
+  }).join('');
+  $('uW5').querySelectorAll('button').forEach(function (b) { b.onclick = function () { bukaTanda(t, b.dataset.w); }; });
+  // masjid siap
+  if (frac >= 1 && !S.lihatSiap) { S.lihatSiap = 1; save(); setTimeout(bukaSiap, 400); }
+}
+function anggaran(baki, k, had) {
+  if (baki <= 0) return 'Cukup!';
+  var hari = Object.keys(k.h.per).length, purata = hari >= 3 ? k.semua / hari : 55;
+  var n = Math.ceil(baki / Math.max(10, purata)), d = K.tambah(K.S(kini()), n);
+  return '±' + labelTarikh(d).replace(/ \d{4}$/, '') + (had && d > had ? ' (lepas tarikh)' : '');
+}
+$('uTanda').onclick = function () { var ws = waktuSemasa(kini()); if (ws.w) bukaTanda(ws.t, ws.w); };
+$('uHajat').onclick = function () { if (statusHajat() === 'lulus' && kiraSemua().hajat >= +ib().hajat_mata) tuntutHajat(); else tunjuk('sHajat'); };
+$('uMasjid').onclick = function () { if (kiraSemua().masjid >= sasaranMasjid()) bukaSiap(); };
+$('uPaut').onclick = function () { tunjuk('sTetapan'); };
+
+/* ===================== TANDA SOLAT ===================== */
+var T = null;
+function bukaTanda(t, w) {
+  var now = kini(), st = statusWaktu(t, w, now);
+  if (st === 'nanti') { toast('Waktu ' + K.NAMA[w] + ' belum masuk (' + jam(W(t)[w]) + ').'); return; }
+  if (st === 'cuti') { toast('Hari ini ditanda cuti solat.'); return; }
+  var e = S.hari[t] && S.hari[t].w && S.hari[t].w[w];
+  if (e) { toast(K.NAMA[w] + ' dah ditanda: +' + K.mataWaktu(t, w, e, sahPeta()) + ' mata' + (e.jm && !(K.kunci(t, w) in sahPeta()) ? ' (jemaah menunggu pengesahan)' : '')); return; }
+  var ws = waktuSemasa(now), dalam = ws.w === w && ws.t === t;
+  var awal = dalam && (minitKini(now) - ws.mula) <= 30;   // ws.mula negatif untuk Isyak selepas tengah malam
+  T = { t: t, w: w, qada: !dalam, awal: awal, jm: '', s: [] };
+  lukisTanda(); $('lapis').classList.remove('hidden');
+}
+function ramadhan(t) { return t >= K.RAMADHAN[0] && t <= K.RAMADHAN[1]; }
+function lukisTanda() {
+  var e = { qada: T.qada, awal: T.awal, jm: T.jm, s: T.s }, jumlah = K.mataWaktu(T.t, T.w, e, null);
+  var jmTambah = !T.qada && T.jm ? (T.jm === 'masjid' ? K.M.masjid : K.M.ibubapa) : 0;
+  var wt = W(T.t), sunat = K.SUNAT[T.w].filter(function (s) { return s[0] !== 'tarawih' || ramadhan(T.t); });
+  var h = '<div class="sb"><div><div class="h" style="font-size:22px">' + (T.qada ? 'Qada ' : 'Solat ') + K.NAMA[T.w] + '</div><div class="kecil">Masuk ' + jam(wt[T.w]) + ' · ' + labelTarikh(T.t) + '</div></div><button type="button" class="ikon" id="tTutup" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5b4f" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  h += '<div class="kad" style="display:flex;flex-direction:column;gap:8px">';
+  if (T.qada) h += '<div class="sb" style="font-size:14.5px"><b>Qada (ganti solat terlepas)</b><b>+' + K.M.qada + '</b></div>';
+  else {
+    h += '<div class="sb" style="font-size:14.5px"><b>Solat fardu dalam waktu</b><b>+' + K.M.fardu + '</b></div>';
+    if (T.awal) h += '<div class="sb" style="font-size:14.5px"><b>Awal waktu <span style="font-size:12px;color:var(--hijau2)">· dalam 30 min</span></b><b>+' + K.M.awal + '</b></div>';
+    if (T.w === 'subuh') h += '<div class="sb" style="font-size:14.5px"><b>Bonus Subuh</b><b>+' + K.M.subuh + '</b></div>';
+  }
+  h += '</div>';
+  if (!T.qada) {
+    h += '<div><p class="lbl">SOLAT DENGAN SIAPA?</p><div style="display:flex;flex-direction:column;gap:8px">' +
+      [['', 'Seorang diri', 'Solat sendiri', 0], ['ibubapa', 'Berjemaah dengan ibu/ayah', 'Ibu bapa sahkan', K.M.ibubapa], ['masjid', 'Berjemaah di masjid/surau', 'Ibu bapa sahkan', K.M.masjid]].map(function (j) {
+        return '<button type="button" class="pil' + (T.jm === j[0] ? ' on' : '') + '" data-jm="' + j[0] + '"><span><b>' + j[1] + '</b><small>' + j[2] + '</small></span><b>' + (j[3] ? '+' + j[3] : '-') + '</b></button>';
+      }).join('') + '</div></div>';
+  }
+  h += '<div><p class="lbl">SOLAT SUNAT (PILIHAN)</p><div class="cips">' + sunat.map(function (s) {
+    return '<button type="button" class="cip' + (T.s.indexOf(s[0]) >= 0 ? ' on' : '') + '" data-s="' + s[0] + '">' + s[1] + ' · +' + s[2] + '</button>';
+  }).join('') + '</div></div>';
+  if (T.jm) h += '<div class="nota">Mata jemaah (+' + jmTambah + ') masuk selepas ibu atau ayah sahkan' + (dipautkan() ? ' di Famili Pintar.' : ' dalam mod ibu bapa.') + '</div>';
+  h += '<div class="jumlahkad"><div class="sb"><span style="font-size:14px;color:#cfe5df;font-weight:700">Mata solat ini</span><span class="n">+' + (jumlah + jmTambah) + '</span></div><button type="button" class="btn emas" id="tSimpan">Alhamdulillah, dah solat</button></div>';
+  $('lembar').innerHTML = h;
+  $('tTutup').onclick = tutup;
+  $('lembar').querySelectorAll('[data-jm]').forEach(function (b) { b.onclick = function () { T.jm = b.dataset.jm; lukisTanda(); }; });
+  $('lembar').querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { var i = T.s.indexOf(b.dataset.s); if (i >= 0) T.s.splice(i, 1); else T.s.push(b.dataset.s); lukisTanda(); }; });
+  $('tSimpan').onclick = simpanTanda;
+}
+function simpanTanda() {
+  var d = S.hari[T.t] = S.hari[T.t] || { w: {} }; d.w = d.w || {};
+  var e = { t: Date.now() }; if (T.qada) e.qada = 1; if (T.awal && !T.qada) e.awal = 1; if (T.jm && !T.qada) e.jm = T.jm; if (T.s.length) e.s = T.s.slice();
+  d.w[T.w] = e; save(); syncHari(T.t); tutup();
+  var m = K.mataWaktu(T.t, T.w, e, null); toast('Alhamdulillah! +' + m + ' mata' + (e.jm ? ' (+jemaah bila disahkan)' : ''));
+  render();
+}
+function tutup() { $('lapis').classList.add('hidden'); $('lembar').innerHTML = ''; }
+$('lapis').onclick = function (ev) { if (ev.target === $('lapis')) tutup(); };
+
+/* ===================== HAJAT ===================== */
+function statusHajat() {
+  if (!S.hajat) return 'tiada';
+  var x = ib();
+  if (x.hajat_untuk !== S.hajat.t) return 'menunggu';
+  if (x.hajat_diberi) return 'diberi';
+  if (x.hajat_status === 'tolak') return 'tolak';
+  if (S.hajat.tuntut) return 'tuntut';
+  return x.hajat_status === 'lulus' ? 'lulus' : 'menunggu';
+}
+function renderHajat() {
+  var hs = statusHajat(), x = ib(), k = kiraSemua(), boleh = hs === 'tiada' || hs === 'tolak' || hs === 'diberi';
+  $('hTeks').disabled = !boleh; $('hHantar').classList.toggle('hidden', !boleh);
+  if (document.activeElement !== $('hTeks')) $('hTeks').value = S.hajat && !boleh ? S.hajat.teks : (hs === 'tolak' ? S.hajat.teks : '');
+  $('hHantar').textContent = hs === 'diberi' ? 'Hantar hajat baru' : 'Hantar hajat';
+  var L = [
+    ['Hajat dihantar', S.hajat ? labelTarikh(S.hajat.d) : 'Tulis hajat di atas', S.hajat ? 'ok' : 'kini'],
+    [hs === 'tolak' ? 'Ibu bapa minta tukar' : x.hajat_untuk === (S.hajat && S.hajat.t) && x.hajat_status === 'lulus' ? 'Diluluskan: ' + (+x.hajat_mata).toLocaleString('en') + ' mata' : 'Ibu atau ayah tetapkan mata', x.hajat_mesej && x.hajat_untuk === (S.hajat && S.hajat.t) ? '“' + x.hajat_mesej + '”' : dipautkan() ? 'Melalui Famili Pintar' : 'Melalui mod ibu bapa di Tetapan', hs === 'menunggu' && S.hajat ? 'kini' : (hs === 'lulus' || hs === 'tuntut' || hs === 'diberi') ? 'ok' : ''],
+    ['Kumpul mata dengan solat', hs === 'lulus' ? 'Sedang berjalan · sebelum sekolah buka 4 Jan' : '', hs === 'lulus' ? 'kini' : (hs === 'tuntut' || hs === 'diberi') ? 'ok' : ''],
+    ['Tuntut hadiah', hs === 'tuntut' ? 'Menunggu ibu bapa beri' : hs === 'diberi' ? 'Dah diterima' : 'Ibu bapa tekan “Dah beri”', hs === 'tuntut' ? 'kini' : hs === 'diberi' ? 'ok' : '']
+  ];
+  $('hStatus').innerHTML = '<p class="lbl">STATUS</p>' + L.map(function (l, i) { return '<div class="langkah"><i class="' + l[2] + '">' + (l[2] === 'ok' ? '✓' : i + 1) + '</i><div><b style="font-size:14.5px">' + esc(l[0]) + '</b><div class="kecil">' + esc(l[1]) + '</div></div></div>'; }).join('');
+  var p = $('hProg');
+  if (hs === 'lulus' || hs === 'tuntut') {
+    var sas = +x.hajat_mata || 1, pc = Math.min(1, k.hajat / sas);
+    p.classList.remove('hidden');
+    p.innerHTML = '<div class="sb"><div class="h" style="font-size:18px;font-weight:700">' + esc(S.hajat.teks) + '</div><b style="color:var(--emas)">' + Math.min(k.hajat, sas).toLocaleString('en') + ' / ' + sas.toLocaleString('en') + '</b></div><div class="bar" style="background:rgba(255,255,255,.18)"><i style="width:' + Math.round(pc * 100) + '%;background:var(--emas)"></i></div>' +
+      (pc >= 1 && hs === 'lulus' ? '<button type="button" class="btn emas" id="hTuntut">Tuntut hadiah</button>' : '<div style="font-size:12.5px;color:#cfe5df">' + (hs === 'tuntut' ? 'Dah dituntut. Tunggu ibu bapa ya!' : (sas - k.hajat).toLocaleString('en') + ' mata lagi · ' + anggaran(sas - k.hajat, k, HAJAT_AKHIR)) + '</div>');
+    if ($('hTuntut')) $('hTuntut').onclick = tuntutHajat;
+  } else p.classList.add('hidden');
+}
+$('hHantar').onclick = function () {
+  var v = $('hTeks').value.trim(); if (!v) { $('hTeks').focus(); return; }
+  S.hajat = { teks: v.slice(0, 40), t: Date.now(), d: K.S(kini()) }; save(); syncProfil(); toast('Hajat dihantar kepada ibu bapa.'); render();
+};
+function tuntutHajat() { if (!S.hajat) return; S.hajat.tuntut = 1; save(); syncProfil(); toast('Tuntutan dihantar. Tunggu ibu bapa ya!'); render(); }
+
+/* ===================== REKOD ===================== */
+function renderRekod() {
+  var now = kini(), t = K.S(now), k = kiraSemua(), sel = [];
+  for (var i = 13; i >= 0; i--) {
+    var d = K.tambah(t, -i), hr = S.hari[d], n = hr && hr.w ? Object.keys(hr.w).length : 0;
+    var cls = hr && hr.cuti ? 'c' : K.penuh(hr) ? 'p' : n ? 's' : '';
+    sel.push('<div class="' + cls + '" title="' + labelTarikh(d) + '">' + K.P(d).getDate() + '<br>' + (hr && hr.cuti ? 'C' : n + '/5') + '</div>');
+  }
+  $('rGrid').innerHTML = sel.join('');
+  $('rStreak').textContent = 'Streak ' + k.streak + ' hari';
+  $('rJumlah').textContent = k.semua.toLocaleString('en') + ' mata';
+  $('rPecah').textContent = 'Masjid: ' + k.masjid.toLocaleString('en') + ' · Hajat: ' + k.hajat.toLocaleString('en') + ' · Bonus 7 hari penuh +50, 30 hari +300';
+  var sas = sasaranMasjid(), frac = Math.min(1, k.masjid / sas);
+  var g = '<div class="pil">' + masjidSVG(S.reka, frac) + '<span style="flex:1"><b>' + REKA[S.reka || 'kubah'].nama + '</b><small>' + (frac >= 1 ? 'Siap · ' + (ib().didedah ? 'hadiah dibuka' : 'hadiah menunggu') : 'Sedang dibina · ' + Math.floor(frac * 100) + '%') + '</small></span></div>';
+  g += KUNCI_REKA.map(function (n) { return '<div class="pil" style="opacity:.6"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#5d6b67" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span style="flex:1"><b>Masjid ' + n + '</b><small>Terbuka selepas masjid pertama siap</small></span></div>'; }).join('');
+  $('rGaleri').innerHTML = g;
+}
+
+/* ===================== TETAPAN ===================== */
+$('tZon').innerHTML = '<option value="auto">Ikut lokasi aku (automatik)</option>' + ZONES.map(function (z) { return '<option value="' + z[0] + '">' + z[1] + '</option>'; }).join('');
+$('tZon').onchange = function () { if ($('tZon').value === 'auto') mintaLokasi(true); else { S.zon = $('tZon').value; save(); render(); } };
+function mintaLokasi(tanya) {
+  if (!('geolocation' in navigator)) return;
+  navigator.geolocation.getCurrentPosition(function (p) { S.geo = { lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3) }; S.zon = 'auto'; save(); render(); },
+    function () { if (S.zon === 'auto' && !S.geo) S.zon = 'kl'; save(); render(); if (tanya) toast('Lokasi tak dapat. Pilih negeri.'); },
+    { enableHighAccuracy: false, timeout: 12000, maximumAge: 3600e3 });
+}
+$('tCuti').onclick = function () {
+  var t = waktuSemasa(kini()).t, d = S.hari[t] = S.hari[t] || { w: {} };
+  if (d.cuti) delete d.cuti; else d.cuti = 1; save(); syncHari(t); render();
+};
+$('tTukarNama').onclick = function () { var n = prompt('Nama kau:', S.nama || ''); if (n && n.trim()) { S.nama = n.trim().slice(0, 20); save(); syncProfil(); render(); } };
+function renderTetapan() {
+  $('tZon').value = S.zon || 'kl';
+  var w = W(K.S(kini()));
+  $('tWaktu').textContent = labelTempat() + ' · Subuh ' + jam(w.subuh) + ' · Zohor ' + jam(w.zohor) + ' · Asar ' + jam(w.asar) + ' · Maghrib ' + jam(w.maghrib) + ' · Isyak ' + jam(w.isyak) + ' (anggaran ±2 min)';
+  $('tCutiKad').classList.toggle('hidden', S.jantina !== 'P');
+  var t = waktuSemasa(kini()).t, c = S.hari[t] && S.hari[t].cuti; $('tCuti').textContent = c ? 'Ya' : 'Tidak'; $('tCuti').classList.toggle('on', !!c);
+  $('tNama').textContent = S.nama || '';
+  $('tIbKad').classList.toggle('hidden', dipautkan());
+  renderPaut();
+}
+
+/* ===================== PAUTAN IBU BAPA (Firebase) ===================== */
+var FB = null, unsubIB = null;
+function renderPaut() {
+  var el = $('tPautKad');
+  if (dipautkan()) {
+    el.innerHTML = '<div class="sb"><div><b>Dipautkan dengan ibu bapa</b><div class="kecil">Rekod disegerakkan ke Famili Pintar.</div></div><span style="font-size:12px;font-weight:800;color:var(--hijau);background:var(--hijaumuda);padding:4px 10px;border-radius:10px">Aktif</span></div>';
+    return;
+  }
+  if (S.kod && S.kodLuput > Date.now()) {
+    el.innerHTML = '<p class="lbl">MINTA IBU ATAU AYAH IMBAS</p><div id="qr"></div><p class="lbl" style="text-align:center;margin:12px 0 4px">ATAU MASUKKAN KOD</p><div class="kod">' + S.kod.slice(0, 3) + ' ' + S.kod.slice(3) + '</div>' +
+      '<ol style="margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.6"><li>Log masuk <b>familipintar.com</b></li><li>Buka <b>Anakku Hartaku</b> › tab <b>Solat</b></li><li>Pilih anak › <b>Pautkan JomSolat</b> › imbas QR atau taip kod</li></ol><div class="kecil" style="margin-top:8px">Kod tamat ' + new Date(S.kodLuput).toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' }) + '.</div>';
+    lukisQR('https://familipintar.com/mykids.html?pautjs=' + S.kod);
+    return;
+  }
+  el.innerHTML = '<div><b>Pautkan dengan ibu bapa</b><div class="kecil">Ibu bapa pantau dan luluskan hadiah dari telefon sendiri melalui Famili Pintar. Kau tak perlu buat akaun.</div></div><button type="button" class="btn" id="tPaut" style="margin-top:10px">Pautkan dengan ibu bapa</button>';
+  $('tPaut').onclick = mulaPaut;
+}
+function lukisQR(teks) {
+  var el = $('qr'); if (!el) return;
+  function buat() { el.innerHTML = ''; new QRCode(el, { text: teks, width: 200, height: 200, colorDark: '#1f2a28', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+  if (window.QRCode) return buat();
+  var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = buat; document.head.appendChild(s);
+}
+async function fb() {
+  if (FB) return FB;
+  var app = await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js');
+  var au = await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js');
+  var fs = await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js');
+  var a = app.initializeApp({ apiKey: 'AIzaSyA7SW4U--evGtfRyPz5Feh3mEN8MF92gTg', authDomain: 'familipintar.firebaseapp.com', projectId: 'familipintar', storageBucket: 'familipintar.firebasestorage.app' });
+  var auth = au.getAuth(a), db = fs.getFirestore(a);
+  if (!auth.currentUser) {
+    await new Promise(function (r) { var u = au.onAuthStateChanged(auth, function () { u(); r(); }); });
+    if (!auth.currentUser) await au.signInAnonymously(auth);
+  }
+  FB = { db: db, fs: fs, uid: auth.currentUser.uid };
+  return FB;
+}
+function profilData() {
+  return { nama: S.nama || '', jantina: S.jantina || '', reka: S.reka || 'kubah', mula: S.mula || '', hajat: S.hajat || null, kemaskini: Date.now() };
+}
+async function mulaPaut() {
+  var b = $('tPaut'); if (b) { b.disabled = true; b.textContent = 'Menyediakan kod...'; }
+  try {
+    var f = await fb(), kod = String(Math.floor(100000 + Math.random() * 900000)), luput = Date.now() + 15 * 60e3;
+    await f.fs.setDoc(f.fs.doc(f.db, 'jomsolat_kod', kod), { kid_uid: f.uid, luput: luput });
+    await f.fs.setDoc(f.fs.doc(f.db, 'jomsolat_anak', f.uid), profilData(), { merge: true });
+    S.uid = f.uid; S.kod = kod; S.kodLuput = luput; save();
+    for (var t in S.hari) syncHari(t);
+    dengarIB(); render();
+  } catch (e) { console.warn(e); toast('Tak dapat sambung. Semak internet dan cuba lagi.'); if (b) { b.disabled = false; b.textContent = 'Pautkan dengan ibu bapa'; } }
+}
+async function dengarIB() {
+  if (unsubIB) return;
+  var f = await fb();
+  unsubIB = f.fs.onSnapshot(f.fs.doc(f.db, 'jomsolat_ibubapa', f.uid), function (s) {
+    var ada = s.exists(), dulu = !!IB;
+    IB = ada ? s.data() : null;
+    if (ada && !dulu) { toast('Alhamdulillah, dah dipautkan dengan ibu bapa!'); S.kod = null; S.dipaut = 1; save(); for (var t in S.hari) syncHari(t); syncProfil(); }
+    if (!ada && dulu) { S.dipaut = 0; save(); }
+    render();
+  }, function (e) { console.warn('IB', e.message); });
+}
+async function syncHari(t) {
+  if (!S.uid) return;
+  try { var f = await fb(); await f.fs.setDoc(f.fs.doc(f.db, 'jomsolat_anak', f.uid, 'hari', t), S.hari[t] || {}); } catch (e) { console.warn('sync', e.message); }
+}
+async function syncProfil() {
+  if (!S.uid) return;
+  try { var f = await fb(); var k = kiraSemua(); var d = profilData(); d.ringkas = { masjid: k.masjid, hajat: k.hajat, streak: k.streak, semua: k.semua }; await f.fs.setDoc(f.fs.doc(f.db, 'jomsolat_anak', f.uid), d, { merge: true }); } catch (e) { console.warn('profil', e.message); }
+}
+
+/* ===================== MOD IBU BAPA (satu peranti, PIN) ===================== */
+$('tIb').onclick = function () {
+  var h;
+  if (!S.pin) {
+    h = '<div class="h" style="font-size:21px">Tetapkan PIN ibu bapa</div><div class="kecil">PIN 4 digit supaya anak tak boleh ubah tetapan.</div><input id="pin1" type="password" inputmode="numeric" maxlength="4" placeholder="PIN baru" aria-label="PIN baru"><button class="btn" id="pinOk" type="button">Simpan PIN</button><button class="btn garis" type="button" id="pinBatal">Batal</button>';
+  } else {
+    h = '<div class="h" style="font-size:21px">Mod ibu bapa</div><input id="pin1" type="password" inputmode="numeric" maxlength="4" placeholder="Masukkan PIN" aria-label="PIN"><button class="btn" id="pinOk" type="button">Masuk</button><button class="btn garis" type="button" id="pinBatal">Batal</button>';
+  }
+  $('lembar').innerHTML = h; $('lapis').classList.remove('hidden'); $('pin1').focus();
+  $('pinBatal').onclick = tutup;
+  $('pinOk').onclick = function () {
+    var v = $('pin1').value; if (!/^\d{4}$/.test(v)) { toast('PIN mesti 4 digit.'); return; }
+    if (!S.pin) { S.pin = v; save(); panelIb(); } else if (v === S.pin) panelIb(); else toast('PIN salah.');
+  };
+};
+function panelIb() {
+  var x = S.ibL, k = kiraSemua(), m = K.menunggu(S.hari, x.sah || {}), hs = statusHajat();
+  var h = '<div class="sb"><div class="h" style="font-size:21px">Mod ibu bapa</div><button type="button" class="ikon" id="ibTutup" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5b4f" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  h += '<div class="kad"><p class="lbl">SAHKAN SOLAT BERJEMAAH</p>' + (m.length ? m.slice(0, 8).map(function (r) { return '<div class="sb" style="padding:6px 0"><span style="font-size:14px"><b>' + K.NAMA[r.w] + '</b> ' + labelTarikh(r.t).replace(/ \d{4}$/, '') + ' · ' + (r.jm === 'masjid' ? 'di masjid' : 'dengan ibu/ayah') + '</span><span class="row" style="gap:6px"><button type="button" class="cip on" data-sah="' + r.t + '_' + r.w + '" data-v="1">Sah</button><button type="button" class="cip" data-sah="' + r.t + '_' + r.w + '" data-v="0">Tidak</button></span></div>'; }).join('') : '<div class="kecil">Tiada yang menunggu.</div>') + '</div>';
+  h += '<div class="kad" style="display:flex;flex-direction:column;gap:8px"><p class="lbl" style="margin:0">HAJAT ANAK</p>';
+  if (!S.hajat) h += '<div class="kecil">Anak belum tulis hajat.</div>';
+  else {
+    h += '<b>' + esc(S.hajat.teks) + '</b><div class="kecil">Status: ' + hs + (hs === 'lulus' ? ' · ' + k.hajat + '/' + x.hajat_mata + ' mata' : '') + '</div>';
+    if (hs === 'menunggu' || hs === 'tolak') h += '<label class="kecil" for="ibHm">Mata diperlukan (cadangan 700 untuk cuti sekolah)</label><input id="ibHm" type="number" min="50" step="50" value="' + (x.hajat_mata || 700) + '"><input id="ibHmesej" type="text" maxlength="80" placeholder="Pesan untuk anak (pilihan)" aria-label="Pesan untuk anak"><div class="row"><button type="button" class="btn" id="ibLulus">Luluskan</button><button type="button" class="btn garis" id="ibTolak">Minta tukar</button></div>';
+    if (hs === 'tuntut' || hs === 'lulus') h += '<button type="button" class="btn emas" id="ibBeri">Dah beri hadiah</button>';
+  }
+  h += '</div>';
+  h += '<div class="kad" style="display:flex;flex-direction:column;gap:8px"><p class="lbl" style="margin:0">MASJID MISTERI (RAHSIA)</p><label class="kecil" for="ibRahsia">Hadiah rahsia bila masjid siap</label><input id="ibRahsia" type="text" maxlength="60" value="' + esc(x.rahsia || '') + '" placeholder="Contoh: Jam tangan + makan di luar"><label class="kecil" for="ibMm">Sasaran mata (cadangan 4,000 sampai Raya)</label><input id="ibMm" type="number" min="500" step="250" value="' + sasaranMasjid() + '"><div class="kecil">Sekarang: ' + k.masjid.toLocaleString('en') + ' mata · ' + anggaran(sasaranMasjid() - k.masjid, k, K.RAYA) + '</div><button type="button" class="btn" id="ibSimpanM">Simpan</button>' + (k.masjid >= sasaranMasjid() && !x.didedah ? '<button type="button" class="btn emas" id="ibDedah">Dedahkan hadiah kepada anak</button>' : '') + '</div>';
+  h += '<button type="button" class="btn garis" id="ibPin">Tukar PIN</button>';
+  $('lembar').innerHTML = h; $('lapis').classList.remove('hidden');
+  $('ibTutup').onclick = function () { tutup(); render(); };
+  $('lembar').querySelectorAll('[data-sah]').forEach(function (b) { b.onclick = function () { x.sah = x.sah || {}; x.sah[b.dataset.sah] = b.dataset.v === '1'; save(); panelIb(); }; });
+  if ($('ibLulus')) $('ibLulus').onclick = function () { x.hajat_untuk = S.hajat.t; x.hajat_status = 'lulus'; x.hajat_mata = Math.max(50, +$('ibHm').value || 700); x.hajat_mesej = $('ibHmesej').value.trim(); x.hajat_lulus = K.S(kini()); x.hajat_diberi = false; save(); toast('Hajat diluluskan.'); panelIb(); };
+  if ($('ibTolak')) $('ibTolak').onclick = function () { x.hajat_untuk = S.hajat.t; x.hajat_status = 'tolak'; x.hajat_mesej = $('ibHmesej').value.trim(); save(); panelIb(); };
+  if ($('ibBeri')) $('ibBeri').onclick = function () { x.hajat_diberi = true; save(); toast('Tahniah! Hadiah ditanda diberi.'); panelIb(); };
+  $('ibSimpanM').onclick = function () { x.rahsia = $('ibRahsia').value.trim(); x.masjid_mata = Math.max(500, +$('ibMm').value || 4000); x.masjid_mula = x.masjid_mula || S.mula; save(); toast('Disimpan.'); panelIb(); };
+  if ($('ibDedah')) $('ibDedah').onclick = function () { if (!x.rahsia) { toast('Isi hadiah rahsia dahulu.'); return; } x.didedah = x.rahsia; save(); tutup(); S.lihatSiap = 0; save(); render(); };
+  $('ibPin').onclick = function () { S.pin = null; save(); $('tIb').onclick(); };
+}
+
+/* ===================== MASJID SIAP ===================== */
+function bukaSiap() {
+  var x = ib(), k = kiraSemua();
+  var h = '<div class="siap" style="border-radius:20px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center">' +
+    '<div class="lbl" style="color:var(--emas);margin:0">' + labelTarikh(K.S(kini())).toUpperCase() + '</div><div class="h" style="font-size:30px">Masjid kau dah siap!</div><div style="font-size:14px;color:#cfe5df">100/100 bata · ' + k.masjid.toLocaleString('en') + ' mata</div>' +
+    '<div style="width:100%;max-width:320px">' + masjidSVG(S.reka, 1) + '</div>';
+  if (x.didedah) h += '<div class="hadiah" style="width:100%"><div class="lbl" style="color:#9a5b12;margin:0">HADIAH DARIPADA IBU &amp; AYAH</div><div class="h" style="font-size:25px;margin-top:4px">' + esc(x.didedah) + '</div><div class="kecil" style="margin-top:6px">Tahniah ' + esc(S.nama) + ', istiqamah sampai siap. Kami bangga.</div></div>';
+  else h += '<div class="hadiah" style="width:100%"><div class="h" style="font-size:20px">Hadiah misteri menunggu!</div><div class="kecil" style="margin-top:6px">Minta ibu atau ayah buka hadiah ' + (dipautkan() ? 'di Famili Pintar.' : 'dalam mod ibu bapa (Tetapan).') + '</div></div>';
+  h += '<div class="row" style="width:100%"><button type="button" class="btn garis" id="sTutup">Tutup</button><a class="btn" style="background:#25d366;color:#0b2e1c" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Alhamdulillah, ' + (S.nama || 'aku') + ' dah siap bina ' + REKA[S.reka || 'kubah'].nama + ' dengan solat di JomSolat! Cuba juga: https://jomsolat.familipintar.com/') + '">Kongsi WhatsApp</a></div></div>';
+  $('lembar').innerHTML = h; $('lapis').classList.remove('hidden'); $('sTutup').onclick = tutup;
+}
+
+/* ===================== RENDER ===================== */
+function render() {
+  if (skrinKini === 'sMula') { renderMula(); semakMula(); return; }
+  if (skrinKini === 'sUtama') renderUtama();
+  if (skrinKini === 'sHajat') renderHajat();
+  if (skrinKini === 'sRekod') renderRekod();
+  if (skrinKini === 'sTetapan') renderTetapan();
+}
+var dedahDulu = null;
+setInterval(function () { if ($('lapis').classList.contains('hidden') && skrinKini === 'sUtama') renderUtama(); }, 20000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
+
+if (!S.nama || !S.reka) { tunjuk('sMula'); }
+else { if (S.zon === 'auto') mintaLokasi(); tunjuk('sUtama'); }
+if (S.uid) dengarIB();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
 </body>
 </html>
