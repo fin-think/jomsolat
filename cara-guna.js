@@ -15,6 +15,7 @@
       ['Streak', 'Solat cukup 5 waktu setiap hari. Setiap 7 hari berturut-turut dapat bonus +50, dan 30 hari berturut-turut dapat +300.'],
       ['Misi Cabaran', 'Tab <b>Hajat</b>: tulis satu hadiah yang awak nak dan tekan <b>Hantar hajat</b>. Ibu atau ayah akan namakan misi, tetapkan tarikh tamat dan mata yang perlu dikumpul.'],
       ['Masjid Misteri', 'Setiap solat menambah bata. Bila 100 bata siap, tekan masjid awak untuk buka hadiah rahsia daripada ibu bapa. Masjid baru (Andalusia, Uthmaniyah, Nusantara) pun terbuka.'],
+      ['Tukar masjid', 'Nak rupa masjid lain? Di <b>Tetapan</b>, tekan <b>Tukar</b> pada Masjid saya. Bata dan mata awak kekal.'],
       ['Rekod', 'Tab <b>Rekod</b> tunjuk 14 hari terakhir, jumlah mata dan galeri masjid yang dah siap.'],
       ['Cuti solat', 'Untuk perempuan: di <b>Tetapan</b>, tekan <b>Cuti solat hari ini</b>. Streak tak putus.'],
       ['Untuk ibu bapa', 'Di <b>Tetapan</b>, tekan <b>Pautkan dengan ibu bapa</b>. Ibu bapa log masuk familipintar.com › Anakku Hartaku › tab Solat › Pautkan JomSolat, kemudian imbas QR atau taip kod 6 digit (boleh guna device yang sama). Tiada akaun Famili Pintar? Guna <b>Mod ibu bapa</b> (PIN) di Tetapan.']

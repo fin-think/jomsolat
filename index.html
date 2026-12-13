@@ -184,6 +184,7 @@ nav.bawah button.on{color:var(--hijau);font-weight:800}
     <div class="sb"><div><b>Mod ibu bapa (satu peranti)</b><div class="kecil">Untuk ibu bapa yang tak guna Famili Pintar. Dilindungi PIN.</div></div></div>
     <button type="button" class="btn garis" id="tIb" style="margin-top:10px">Buka mod ibu bapa</button>
   </div>
+  <div class="kad"><div class="sb"><div><b>Masjid saya</b><div class="kecil" id="tReka"></div></div><button type="button" class="cip" id="tTukarReka">Tukar</button></div></div>
   <div class="kad"><div class="sb"><div><b>Nama</b><div class="kecil" id="tNama"></div></div><button type="button" class="cip" id="tTukarNama">Tukar</button></div></div>
   <p class="kecil" style="text-align:center">JomSolat · percuma daripada <a href="https://familipintar.com/famili-lp.html?utm_source=jomsolat&utm_medium=app" target="_blank" rel="noopener">familipintar.com</a></p>
 </section>
@@ -520,7 +521,23 @@ $('tCuti').onclick = function () {
   if (d.cuti) delete d.cuti; else d.cuti = 1; save(); syncHari(t); render();
 };
 $('tTukarNama').onclick = function () { var n = prompt('Nama awak:', S.nama || ''); if (n && n.trim()) { S.nama = n.trim().slice(0, 20); save(); syncProfil(); render(); } };
+/* Tukar reka masjid: bata & mata kekal, rupa sahaja berubah */
+$('tTukarReka').onclick = function () {
+  var frac = Math.min(1, kiraSemua().masjid / sasaranMasjid());
+  if (frac >= 1) { toast('Masjid ini dah siap. Tak boleh tukar lagi.'); return; }
+  var h = '<div class="sb"><div><div class="h" style="font-size:22px">Tukar masjid</div><div class="kecil">Bata dan mata awak kekal. Rupa masjid sahaja yang bertukar.</div></div><button type="button" class="ikon" id="rkTutup" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5b4f" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rekamasjid">' +
+    Object.keys(REKA).map(function (k) { var r = REKA[k]; return '<button type="button" class="pil' + (S.reka === k ? ' on' : '') + '" data-rk="' + k + '">' + masjidSVG(k, frac) + '<span style="flex:1"><b class="h" style="font-size:17px;font-weight:700">' + r.nama + '</b><small>' + (S.reka === k ? 'Masjid awak sekarang' : r.nota) + '</small></span></button>'; }).join('') + '</div>';
+  $('lembar').innerHTML = h; $('lapis').classList.remove('hidden');
+  $('rkTutup').onclick = tutup;
+  $('lembar').querySelectorAll('[data-rk]').forEach(function (b) { b.onclick = function () {
+    if (b.dataset.rk !== S.reka) { S.reka = b.dataset.rk; save(); syncProfil(); toast('Masjid ditukar ke ' + REKA[S.reka].nama + '.'); }
+    tutup(); render();
+  }; });
+};
 function renderTetapan() {
+  var fr = Math.min(1, kiraSemua().masjid / sasaranMasjid());
+  $('tReka').textContent = REKA[S.reka || 'kubah'].nama + (fr >= 1 ? ' · siap' : ' · ' + Math.floor(fr * 100) + '% siap');
+  $('tTukarReka').classList.toggle('hidden', fr >= 1);
   $('tZon').value = S.zon || 'kl';
   var w = W(K.S(kini()));
   $('tWaktu').textContent = labelTempat() + ' · Subuh ' + jam(w.subuh) + ' · Zohor ' + jam(w.zohor) + ' · Asar ' + jam(w.asar) + ' · Maghrib ' + jam(w.maghrib) + ' · Isyak ' + jam(w.isyak) + ' (anggaran ±2 min)';
@@ -677,6 +694,6 @@ else { if (S.zon === 'auto') mintaLokasi(); tunjuk('sUtama'); }
 if (S.uid) dengarIB();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
-<script src="cara-guna.js?v=1" defer></script>
+<script src="cara-guna.js?v=2" defer></script>
 </body>
 </html>
