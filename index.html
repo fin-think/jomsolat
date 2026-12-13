@@ -97,7 +97,7 @@ nav.bawah button.on{color:var(--hijau);font-weight:800}
 <!-- ===== MULA (pertama kali) ===== -->
 <section id="sMula" class="skrin hidden" style="padding-bottom:20px">
   <div>
-    <div class="lbl" style="color:var(--hijau2);margin:6px 0 2px">SELAMAT DATANG KE JOMSOLAT</div>
+    <div class="sb" id="cgSlot" style="margin:6px 0 2px"><div class="lbl" style="color:var(--hijau2);margin:0">SELAMAT DATANG KE JOMSOLAT</div></div>
     <h1 class="h" style="font-size:27px;margin:0">Bina masjid awak dengan solat</h1>
     <p class="kecil" style="font-size:14px;margin:6px 0 0">Setiap solat menambah bata. Bila masjid siap, hadiah misteri daripada ibu bapa terbuka.</p>
   </div>
@@ -677,5 +677,6 @@ else { if (S.zon === 'auto') mintaLokasi(); tunjuk('sUtama'); }
 if (S.uid) dengarIB();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
+<script src="cara-guna.js?v=1" defer></script>
 </body>
 </html>
