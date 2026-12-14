@@ -82,8 +82,6 @@ nav.bawah button.on{color:var(--hijau);font-weight:800}
 .grid14{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .grid14 div{border-radius:10px;padding:6px 0;text-align:center;font-size:11.5px;font-weight:800;background:var(--krim);color:#6f6a5c}
 .grid14 .p{background:var(--hijau);color:#fff}.grid14 .s{background:var(--hijaumuda);color:var(--hijau)}.grid14 .c{background:#efe3f6;color:#6a3d83}
-#qr{background:#fff;padding:10px;border-radius:12px;border:2px solid var(--garis);width:max-content;margin:0 auto}
-#qr img,#qr canvas{display:block;width:200px;height:200px}
 .kod{font:800 34px/1 'Baloo 2',sans-serif;letter-spacing:.12em;color:var(--hijau);text-align:center}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--teks);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:40;max-width:90vw;text-align:center}
 .siap{background:var(--hijau);color:#fff}
@@ -596,19 +594,12 @@ function renderPaut() {
     return;
   }
   if (S.kod && S.kodLuput > Date.now()) {
-    el.innerHTML = '<p class="lbl">MINTA IBU ATAU AYAH IMBAS</p><div id="qr"></div><p class="lbl" style="text-align:center;margin:12px 0 4px">ATAU MASUKKAN KOD</p><div class="kod">' + S.kod.slice(0, 3) + ' ' + S.kod.slice(3) + '</div>' +
-      '<ol style="margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.6"><li>Log masuk <b>familipintar.com</b></li><li>Buka <b>Anakku Hartaku</b> › tab <b>Solat</b></li><li>Pilih anak › <b>Pautkan JomSolat</b> › imbas QR atau taip kod</li></ol><div class="kecil" style="margin-top:8px">Kod tamat ' + new Date(S.kodLuput).toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' }) + '.</div>';
-    lukisQR('https://familipintar.com/mykids.html?pautjs=' + S.kod);
+    el.innerHTML = '<p class="lbl" style="text-align:center;margin:0 0 4px">BERI KOD INI KEPADA IBU ATAU AYAH</p><div class="kod">' + S.kod.slice(0, 3) + ' ' + S.kod.slice(3) + '</div>' +
+      '<ol style="margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.6"><li>Log masuk <b>familipintar.com</b></li><li>Buka <b>Anakku Hartaku</b> › tab <b>Solat</b></li><li>Pilih anak › taip kod di atas › <b>Pautkan JomSolat</b></li></ol><div class="kecil" style="margin-top:8px">Kod tamat ' + new Date(S.kodLuput).toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' }) + '.</div>';
     return;
   }
   el.innerHTML = '<div><b>Pautkan dengan ibu bapa</b><div class="kecil">Ibu bapa pantau dan luluskan hadiah dari telefon sendiri melalui Famili Pintar. Awak tak perlu buat akaun.</div></div><button type="button" class="btn" id="tPaut" style="margin-top:10px">Pautkan dengan ibu bapa</button>';
   $('tPaut').onclick = mulaPaut;
-}
-function lukisQR(teks) {
-  var el = $('qr'); if (!el) return;
-  function buat() { el.innerHTML = ''; new QRCode(el, { text: teks, width: 200, height: 200, colorDark: '#1f2a28', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
-  if (window.QRCode) return buat();
-  var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = buat; document.head.appendChild(s);
 }
 async function fb() {
   if (FB) return FB;
@@ -785,6 +776,6 @@ else { if (S.zon === 'auto') mintaLokasi(); tunjuk('sUtama'); }
 if (S.uid) dengarIB();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
-<script src="cara-guna.js?v=7" defer></script>
+<script src="cara-guna.js?v=8" defer></script>
 </body>
 </html>
