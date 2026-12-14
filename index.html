@@ -625,7 +625,7 @@ async function fb() {
   return FB;
 }
 function profilData() {
-  return { nama: S.nama || '', jantina: S.jantina || '', reka: S.reka || 'kubah', mula: S.mula || '', masjid_ke: S.ke || 0, masjid_mula_ke: S.mulaKe || '', galeri: S.galeri || [], hajat: S.hajat || null, kemaskini: Date.now() };
+  return { nama: S.nama || '', jantina: S.jantina || '', reka: S.reka || 'kubah', mula: S.mula || '', masjid_ke: S.ke || 0, masjid_mula_ke: S.mulaKe || '', galeri: S.galeri || [], hajat: S.hajat || null, pulih_ts: S.pulihTs || 0, kemaskini: Date.now() };
 }
 async function mulaPaut() {
   var b = $('tPaut'); if (b) { b.disabled = true; b.textContent = 'Menyediakan kod...'; }
@@ -644,10 +644,32 @@ async function dengarIB() {
   unsubIB = f.fs.onSnapshot(f.fs.doc(f.db, 'jomsolat_ibubapa', f.uid), function (s) {
     var ada = s.exists(), dulu = !!IB;
     IB = ada ? s.data() : null;
+    if (IB && IB.pulih && IB.pulih.ts && S.pulihTs !== IB.pulih.ts) pulihRekod(IB.pulih);
     if (ada && !dulu) { toast('Alhamdulillah, dah dipautkan dengan ibu bapa!'); S.kod = null; S.dipaut = 1; save(); for (var t in S.hari) syncHari(t); syncProfil(); }
     if (!ada && dulu) { S.dipaut = 0; save(); }
     render();
   }, function (e) { console.warn('IB', e.message); });
+}
+/* Pulih rekod lama (telefon lama / app diisi semula): ibu bapa pindahkan dari FP semasa pautan semula.
+   Rekod lama digabung dengan rekod baru; rekod baru menang jika waktu yang sama ditanda di kedua-dua tempat. */
+function pulihRekod(p) {
+  var pr = p.profil || {}, lama = p.hari || {};
+  Object.keys(lama).forEach(function (t) {
+    var o = lama[t] || {}, n = S.hari[t];
+    S.hari[t] = n ? Object.assign({}, o, n, { w: Object.assign({}, o.w || {}, n.w || {}), cuti: n.cuti || o.cuti }) : o;
+    if (!S.hari[t].cuti) delete S.hari[t].cuti;
+  });
+  if (pr.mula && (!S.mula || pr.mula < S.mula)) S.mula = pr.mula;
+  if (pr.reka) S.reka = pr.reka;
+  S.ke = +pr.masjid_ke || 0; S.mulaKe = pr.masjid_mula_ke || '';
+  S.galeri = Array.isArray(pr.galeri) ? pr.galeri : (S.galeri || []);
+  if (pr.hajat) S.hajat = pr.hajat;
+  if (!S.nama && pr.nama) S.nama = pr.nama;
+  if (!S.jantina && pr.jantina) S.jantina = pr.jantina;
+  S.lihatSiap = 1; S.pulihTs = p.ts; save();
+  for (var t in S.hari) syncHari(t);
+  syncProfil(); render();
+  toast('Alhamdulillah, rekod lama dah dipulihkan!');
 }
 async function syncHari(t) {
   if (!S.uid) return;
