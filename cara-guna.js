@@ -19,7 +19,8 @@
       ['Tukar masjid', 'Nak rupa masjid lain? Di <b>Tetapan</b>, tekan <b>Tukar</b> pada Masjid saya. Bata dan mata awak kekal.'],
       ['Rekod', 'Tab <b>Rekod</b> tunjuk 14 hari terakhir, jumlah mata dan galeri masjid yang dah siap.'],
       ['Cuti solat', 'Untuk perempuan: di <b>Tetapan</b>, tekan <b>Cuti solat hari ini</b>. Streak tak putus.'],
-      ['Untuk ibu bapa', 'Di <b>Tetapan</b>, tekan <b>Pautkan dengan ibu bapa</b>. Ibu bapa log masuk familipintar.com › Anakku Hartaku › tab Solat › Pautkan JomSolat, kemudian imbas QR atau taip kod 6 digit (boleh guna device yang sama). Tiada akaun Famili Pintar? Guna <b>Mod ibu bapa</b> (PIN) di Tetapan.'],
+      ['Untuk ibu bapa', 'Di <b>Tetapan</b>, tekan <b>Pautkan dengan ibu bapa</b> untuk dapat kod 6 digit. Ibu bapa log masuk familipintar.com › Anakku Hartaku › tab <b>Ibadah</b> › pilih anak, taip kod di bahagian Solat dan tekan <b>Pautkan JomSolat</b> (boleh guna device yang sama). Tiada akaun Famili Pintar? Guna <b>Mod ibu bapa</b> (PIN) di Tetapan.'],
+      ['JomZikir sekali', 'Dah dipautkan? Di <b>Tetapan</b>, tekan <b>Pautkan JomZikir juga</b>. JomZikir terbuka dan terus dipautkan kepada ibu bapa yang sama, tak perlu kod lagi. Ibu bapa nampak solat dan zikir awak di tab Ibadah.'],
       ['Tukar telefon?', 'Tukar telefon, pasang semula app, atau app minta isi semula? Jangan risau, rekod awak selamat. Isi nama dan masjid, kemudian tekan <b>Pautkan dengan ibu bapa</b> di Tetapan. Ibu bapa tekan <b>Telefon baru / app minta isi semula?</b> di Famili Pintar dan pilih <b>Pindahkan rekod lama</b>.']
     ]
   };

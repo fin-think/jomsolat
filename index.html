@@ -340,6 +340,7 @@ $('mMula').onclick = function () {
   S.nama = $('mNama').value.trim().slice(0, 20); S.mula = K.S(kini()); save();
   if (!S.zon) { S.zon = 'kl'; mintaLokasi(); }
   tunjuk('sUtama'); syncProfil();
+  if (S.serahTunggu) { var tk = S.serahTunggu; S.serahTunggu = null; terimaSerah(tk); }
 };
 
 /* ===================== UTAMA ===================== */
@@ -592,23 +593,39 @@ var FB = null, unsubIB = null;
 function renderPaut() {
   var el = $('tPautKad');
   if (dipautkan()) {
-    el.innerHTML = '<div class="sb"><div><b>Dipautkan dengan ibu bapa</b><div class="kecil">Rekod disegerakkan ke Famili Pintar.</div></div><span style="font-size:12px;font-weight:800;color:var(--hijau);background:var(--hijaumuda);padding:4px 10px;border-radius:10px">Aktif</span></div>';
+    el.innerHTML = '<div class="sb"><div><b>Dipautkan dengan ibu bapa</b><div class="kecil">Rekod disegerakkan ke Famili Pintar.</div></div><span style="font-size:12px;font-weight:800;color:var(--hijau);background:var(--hijaumuda);padding:4px 10px;border-radius:10px">Aktif</span></div>' +
+      '<button type="button" class="btn garis" id="tKeZikir" style="margin-top:10px">Pautkan JomZikir juga</button><div class="kecil" style="margin-top:6px">Ada JomZikir di telefon ini? Tekan sekali, terus dipautkan. Tak perlu kod lagi.</div>';
+    $('tKeZikir').onclick = keZikir;
     return;
   }
   if (S.kod && S.kodLuput > Date.now()) {
-    el.innerHTML = '<p class="lbl">MINTA IBU ATAU AYAH IMBAS</p><div id="qr"></div><p class="lbl" style="text-align:center;margin:12px 0 4px">ATAU MASUKKAN KOD</p><div class="kod">' + S.kod.slice(0, 3) + ' ' + S.kod.slice(3) + '</div>' +
-      '<ol style="margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.6"><li>Log masuk <b>familipintar.com</b></li><li>Buka <b>Anakku Hartaku</b> › tab <b>Solat</b></li><li>Pilih anak › <b>Pautkan JomSolat</b> › imbas QR atau taip kod</li></ol><div class="kecil" style="margin-top:8px">Kod tamat ' + new Date(S.kodLuput).toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' }) + '.</div>';
-    lukisQR('https://familipintar.com/mykids.html?pautjs=' + S.kod);
+    el.innerHTML = '<p class="lbl">KOD PAUTAN</p><div class="kod">' + S.kod.slice(0, 3) + ' ' + S.kod.slice(3) + '</div>' +
+      '<ol style="margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.6"><li>Ibu atau ayah log masuk <b>familipintar.com</b></li><li>Buka <b>Anakku Hartaku</b> › tab <b>Ibadah</b> › pilih anak</li><li>Di bahagian Solat, taip kod ini › <b>Pautkan JomSolat</b></li></ol><div class="kecil" style="margin-top:8px">Kod tamat ' + new Date(S.kodLuput).toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' }) + '. Boleh taip di telefon ini juga.</div>';
     return;
   }
   el.innerHTML = '<div><b>Pautkan dengan ibu bapa</b><div class="kecil">Ibu bapa pantau dan luluskan hadiah dari telefon sendiri melalui Famili Pintar. Awak tak perlu buat akaun.</div></div><button type="button" class="btn" id="tPaut" style="margin-top:10px">Pautkan dengan ibu bapa</button>';
   $('tPaut').onclick = mulaPaut;
 }
-function lukisQR(teks) {
-  var el = $('qr'); if (!el) return;
-  function buat() { el.innerHTML = ''; new QRCode(el, { text: teks, width: 200, height: 200, colorDark: '#1f2a28', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
-  if (window.QRCode) return buat();
-  var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = buat; document.head.appendChild(s);
+/* Pautan sekali tekan antara JomSolat & JomZikir (jom_serah: token 15 minit, sekali guna) */
+async function keZikir() {
+  var b = $('tKeZikir'); if (b) { b.disabled = true; b.textContent = 'Membuka JomZikir...'; }
+  try {
+    var f = await fb(), tok = Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2);
+    await f.fs.setDoc(f.fs.doc(f.db, 'jom_serah', tok), { dari_uid: f.uid, dari_app: 'solat', owner_uid: IB.owner_uid, nod_id: IB.nod_id, nama_anak: IB.nama_anak || S.nama || '', luput: Date.now() + 15 * 60e3 });
+    location.href = 'https://jomzikir.familipintar.com/?serah=' + tok;
+  } catch (e) { console.warn(e); toast('Tak dapat buka JomZikir. Cuba lagi.'); if (b) { b.disabled = false; b.textContent = 'Pautkan JomZikir juga'; } }
+}
+async function terimaSerah(tok) {
+  try {
+    var f = await fb(), r = f.fs.doc(f.db, 'jom_serah', tok), d = await f.fs.getDoc(r);
+    if (!d.exists() || (d.data().luput || 0) < Date.now()) { toast('Pautan dah tamat. Tekan semula butang di JomZikir.'); return; }
+    var x = d.data();
+    await f.fs.setDoc(f.fs.doc(f.db, 'jomsolat_ibubapa', f.uid), { owner_uid: x.owner_uid, nod_id: x.nod_id, nama_anak: x.nama_anak || '', serah: tok, sah: {}, dipaut: Date.now() });
+    try { await f.fs.deleteDoc(r); } catch (e) {}
+    S.uid = f.uid; save();
+    for (var t in S.hari) syncHari(t);
+    syncProfil(); dengarIB();
+  } catch (e) { console.warn(e); toast('Tak dapat pautkan. Semak internet dan cuba lagi.'); }
 }
 async function fb() {
   if (FB) return FB;
@@ -782,9 +799,15 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 
 if (!S.nama || !S.reka) { tunjuk('sMula'); }
 else { if (S.zon === 'auto') mintaLokasi(); tunjuk('sUtama'); }
-if (S.uid) dengarIB();
+(function () {
+  var tok = new URLSearchParams(location.search).get('serah');
+  if (tok && /^[a-z0-9]{10,60}$/.test(tok)) {
+    history.replaceState(null, '', location.pathname);
+    if (S.nama && S.reka) terimaSerah(tok); else S.serahTunggu = tok;   // anak baru: isi nama & masjid dahulu
+  } else if (S.uid) dengarIB();
+})();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
-<script src="cara-guna.js?v=7" defer></script>
+<script src="cara-guna.js?v=8" defer></script>
 </body>
 </html>
